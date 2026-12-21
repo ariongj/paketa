@@ -72,6 +72,7 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: /paketa/concept/
+          VITE_SITE_ORIGIN: https://ariongj.github.io
 
       # Same forwarding for its deep links as for print/ above.
       - name: Add the concept to the site

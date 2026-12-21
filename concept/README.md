@@ -56,6 +56,8 @@ npm run build
 The result in `dist/` is a static site. On Vercel (`vercel.json`) or Netlify (`public/_redirects`) it works as it is. Under a
 sub-path, set `BASE_PATH`, for example `BASE_PATH=/paketa/concept/ npm run build`; on GitHub Pages the site's `404.html`
 must forward deep links, see `.github/workflows/pages.yml` in the repository root.
+Set `VITE_SITE_ORIGIN` (for example `https://shop.example`) as well, in `.env` or the build step, so that WhatsApp and other
+apps show the picture when somebody shares the link.
 
 ## What is sample content
 
