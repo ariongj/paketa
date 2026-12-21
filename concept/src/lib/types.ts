@@ -553,8 +553,6 @@ export interface Market {
 }
 
 export interface CheckoutSettings {
-  /** Allow checkout without an account */
-  guest: boolean;
   phoneRequired: boolean;
   companyField: 'optional' | 'hidden' | 'required';
   marketingOptIn: boolean;

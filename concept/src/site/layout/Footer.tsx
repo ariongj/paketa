@@ -4,10 +4,11 @@ import { ArrowRight, ArrowUp, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 import { Logo } from '@/components/brand/Logo';
 import { InstagramIcon, FacebookIcon, WhatsAppIcon } from '@/components/brand/Social';
-import { defineDict, useDict, useL } from '@/i18n';
+import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useCategories, useSettings } from '@/store/hooks';
 import { useDb } from '@/store/db';
+import { useSignups } from '@/store/signups';
 import { isPromo, type NavNode } from '@/admin/components/menus/links';
 import { useNavMenu } from '@/admin/components/menus/useNav';
 import { cn } from '@/lib/utils';
@@ -47,6 +48,7 @@ export function Footer() {
   const l = useL();
   const settings = useSettings();
   const menu = useNavMenu('footer');
+  const lang = useLang();
   const [email, setEmail] = useState('');
   const year = new Date().getFullYear();
   const social = 'grid h-10 w-10 place-items-center rounded-full bg-white/[0.07] text-white/80 ring-1 ring-white/10 transition-colors hover:bg-white hover:text-ink';
@@ -74,10 +76,11 @@ export function Footer() {
                 toast.error(f('invalidEmail'));
                 return;
               }
+              useSignups.getState().add({ email, lang, source: 'form' });
               toast.success(t('subscribed'));
               setEmail('');
             }}
-            className="flex w-full max-w-lg gap-2 rounded-full bg-white/[0.06] p-1.5 ring-1 ring-white/10 transition focus-within:ring-white/30 lg:justify-self-end"
+            className="flex w-full min-w-0 max-w-lg gap-1 rounded-full bg-white/[0.06] p-1.5 ring-1 ring-white/10 transition focus-within:ring-white/30 lg:justify-self-end"
           >
             <label htmlFor="shop-news" className="sr-only">
               {t('newsPlaceholder')}
@@ -88,9 +91,9 @@ export function Footer() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t('newsPlaceholder')}
-              className="min-w-0 flex-1 bg-transparent px-4 text-[15px] text-white outline-none placeholder:text-white/35"
+              className="w-0 min-w-0 flex-1 bg-transparent px-3 text-[15px] sm:px-4 text-white outline-none placeholder:text-white/35"
             />
-            <button type="submit" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-brand-50">
+            <button type="submit" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-sm sm:px-5 font-semibold text-ink transition-colors hover:bg-brand-50">
               {t('subscribe')} <ArrowRight className="h-4 w-4" />
             </button>
           </form>

@@ -63,9 +63,9 @@ export interface CustomerRecord {
 const NONE: Consent = { status: 'none' };
 
 /** B2B-first: the company is the customer's primary name when there is one. */
-export const primaryName = (c: Pick<CustomerRecord, 'company' | 'name'>) => c.company?.trim() || c.name || '—';
+export const primaryName = (c: Pick<CustomerRecord, 'company' | 'name'> & Partial<Pick<CustomerRecord, 'email' | 'phone'>>) => c.company?.trim() || c.name || c.email || c.phone || '—';
 /** Second line under the primary name: the contact person for companies, else e-mail / phone. */
-export const secondaryName = (c: Pick<CustomerRecord, 'company' | 'name' | 'email' | 'phone'>) => (c.company?.trim() ? c.name : c.email || c.phone);
+export const secondaryName = (c: Pick<CustomerRecord, 'company' | 'name' | 'email' | 'phone'>) => (c.company?.trim() ? c.name : c.name ? c.email || c.phone : '');
 export const emptyMarketing = (): Marketing => ({ email: NONE, sms: NONE, whatsapp: NONE, viber: NONE });
 
 /** Last 8 digits — "+383 40 000 000" and "040 000 000" are the same phone. */

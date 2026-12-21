@@ -9,6 +9,7 @@ import { Accent } from '@/components/ui/misc';
 import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { common } from '@/i18n/common';
 import { useDb } from '@/store/db';
+import { useSignups } from '@/store/signups';
 import { useUi } from '@/store/ui';
 import { useCart, useSettings } from '@/store/hooks';
 import { allCities, zoneForCity } from '@/lib/pricing';
@@ -58,6 +59,7 @@ const T = defineDict({
     addressPh: 'Rruga dhe numri, zona industriale, objekti',
     note: 'Shënim për porosinë',
     optional: 'opsionale',
+    optIn: 'Dëshiroj të marr oferta dhe këshilla për paketim me email',
     notePh: 'P.sh. orari i pranimit të mallit, paleta apo kuti, afati i fushatës…',
     err_required: 'Fushë e detyrueshme',
     err_phone: 'Shkruani një numër telefoni të saktë',
@@ -125,6 +127,7 @@ const T = defineDict({
     addressPh: 'Street and number, industrial zone, building',
     note: 'Order note',
     optional: 'optional',
+    optIn: 'I’d like to receive offers and packaging tips by e-mail',
     notePh: 'E.g. goods-in hours, pallet or boxes, campaign deadline…',
     err_required: 'Required',
     err_phone: 'Enter a valid phone number',
@@ -282,6 +285,7 @@ export default function Checkout() {
     return m.length ? [...m] : (['bank'] as PaymentMethod[]);
   }, [settings.payments]);
   const companyMode = settings.checkout?.companyField ?? 'optional';
+  const phoneRequired = settings.checkout?.phoneRequired ?? true;
   const termsSlug = pages.find((p) => p.id === 'pg-uslovi')?.slug ?? pages.find((p) => p.published && /kusht|terms/.test(p.slug))?.slug ?? 'kushtet-e-shitjes';
 
   const [draft] = useState(loadDraft);
@@ -289,6 +293,7 @@ export default function Checkout() {
   const [delivery, setDelivery] = useState<DeliveryMethod>(draft.delivery ?? 'delivery');
   const [payment, setPayment] = useState<PaymentMethod>(() => (draft.payment && methods.includes(draft.payment) ? draft.payment : methods[0]));
   const [terms, setTerms] = useState(false);
+  const [news, setNews] = useState(false);
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -327,15 +332,16 @@ export default function Checkout() {
     }
     if (!form.firstName.trim()) e.firstName = t('err_required');
     if (!form.lastName.trim()) e.lastName = t('err_required');
-    if (!form.phone.trim()) e.phone = t('err_required');
-    else if (form.phone.replace(/\D/g, '').length < 8) e.phone = t('err_phone');
+    if (!form.phone.trim()) {
+      if (phoneRequired) e.phone = t('err_required');
+    } else if (form.phone.replace(/\D/g, '').length < 8) e.phone = t('err_phone');
     if (!form.email.trim()) e.email = t('err_required');
     else if (!EMAIL_RE.test(form.email.trim())) e.email = t('err_email');
     if (!form.city) e.city = t('err_city');
     if (delivery === 'delivery' && !form.address.trim()) e.address = t('err_required');
     if (!terms) e.terms = t('err_terms');
     return e;
-  }, [form, terms, delivery, business, companyMode, t]);
+  }, [form, terms, delivery, business, companyMode, phoneRequired, t]);
 
   const err = (k: FieldKey) => (submitted || touched[k] ? errors[k] : undefined);
   const touch = (k: FieldKey) => () => setTouched((s) => (s[k] ? s : { ...s, [k]: true }));
@@ -366,6 +372,7 @@ export default function Checkout() {
     };
     const order = placeOrder({ customer, items: cart, delivery, payment, codes, lang });
     if (form.po.trim()) updateOrder(order.id, { poNumber: form.po.trim() });
+    if (news && settings.checkout?.marketingOptIn) useSignups.getState().add({ email: customer.email, lang, source: 'checkout' });
     placed.current = true;
     saveDraft(null);
     clearCart();
@@ -544,7 +551,7 @@ export default function Checkout() {
                   <Input id="f-firstName" label={t('firstName')} required autoComplete="given-name" value={form.firstName} onChange={set('firstName')} onBlur={touch('firstName')} error={err('firstName')} />
                   <Input id="f-lastName" label={t('lastName')} required autoComplete="family-name" value={form.lastName} onChange={set('lastName')} onBlur={touch('lastName')} error={err('lastName')} />
                   <Input id="f-email" type="email" inputMode="email" label={t('email')} required autoComplete="email" placeholder="emri@kompania.com" hint={t('emailHint')} value={form.email} onChange={set('email')} onBlur={touch('email')} error={err('email')} />
-                  <Input id="f-phone" type="tel" inputMode="tel" label={t('phone')} required autoComplete="tel" placeholder="+383 4_ ___ ___" hint={t('phoneHint')} value={form.phone} onChange={set('phone')} onBlur={touch('phone')} error={err('phone')} />
+                  <Input id="f-phone" type="tel" inputMode="tel" label={phoneRequired ? t('phone') : <>{t('phone')} <span className="font-medium text-muted">({t('optional')})</span></>} required={phoneRequired} autoComplete="tel" placeholder="+383 4_ ___ ___" hint={t('phoneHint')} value={form.phone} onChange={set('phone')} onBlur={touch('phone')} error={err('phone')} />
                 </div>
               </Section>
 
@@ -668,6 +675,7 @@ export default function Checkout() {
                   />
                   {err('terms') && <p className="mt-2 pl-8 text-xs font-medium text-red-600">{err('terms')}</p>}
                 </div>
+                {settings.checkout?.marketingOptIn && <Checkbox className="mt-3 px-4" checked={news} onChange={setNews} label={t('optIn')} />}
                 <Button type="submit" size="lg" className="mt-5 w-full" loading={busy} icon={busy ? undefined : payment === 'bank' ? <FileText className="h-4 w-4" /> : undefined} iconRight={busy ? undefined : <ArrowRight className="h-4 w-4" />}>
                   {submitLabel}
                 </Button>

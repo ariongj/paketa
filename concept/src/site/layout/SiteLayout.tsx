@@ -5,6 +5,7 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { MaintenanceGate, ThemedMain, useThemeFonts } from './siteTheme';
 import { CartDrawer } from './CartDrawer';
+import { CookieNotice } from './CookieNotice';
 import { SearchOverlay } from './SearchOverlay';
 import { useDict, LANGS, useLang } from '@/i18n';
 import { site } from '@/i18n/site';
@@ -78,6 +79,7 @@ export function SiteLayout() {
       <CartDrawer />
       <SearchOverlay />
       <DemoBadge />
+      <CookieNotice />
     </div>
     </MaintenanceGate>
   );

@@ -1,20 +1,13 @@
 import { Languages, Megaphone, Phone, ShieldCheck } from 'lucide-react';
 import { defineDict, useDict } from '@/i18n';
 import type { CheckoutSettings } from '@/lib/types';
-import { cn } from '@/lib/utils';
 import { S } from './strings';
 import { ToggleRow } from './fields';
 import type { SecProps } from './model';
-import { Block, Choice, Note, Panel, Segmented } from './ui';
+import { Block, Note, Panel, Segmented } from './ui';
 
 const C = defineDict({
   sq: {
-    account: 'Llogaria e klientit',
-    account_h: 'A duhet klienti të ketë llogari për të blerë.',
-    guestYes: 'Si vizitor ose me llogari',
-    guestYes_d: 'Rekomandohet — më pak pengesa deri te porosia.',
-    guestNo: 'Vetëm me llogari',
-    guestNo_d: 'Klienti regjistrohet para pagesës.',
     contact: 'Kontakti',
     contact_h: 'Email-i është gjithmonë i detyrueshëm për konfirmimin e porosisë.',
     phoneReq: 'Telefoni i detyrueshëm',
@@ -28,12 +21,9 @@ const C = defineDict({
     f_hidden: 'E fshehur',
     marketing: 'Marketingu',
     optIn: 'Pëlqimi për marketing',
-    optIn_d: 'Kuti zgjedhjeje në checkout, asnjëherë e paraplotësuar. Pëlqimi ruhet veçmas për çdo kanal (email, SMS).',
-    langNote: 'Gjuha e checkout-it dhe e njoftimeve lidhet me gjuhën e klientit. Rregullat e shportës, të sasisë dhe validimi kontrollohen në server.',
+    optIn_d: 'Kuti zgjedhjeje në checkout, asnjëherë e paraplotësuar. Pëlqimi ruhet te klienti, me datën.',
+    langNote: 'Gjuha e checkout-it dhe e njoftimeve lidhet me gjuhën e klientit.',
     preview: 'Parapamje e formularit',
-    pv_guest: 'Si vizitor',
-    pv_login: 'Hyr',
-    pv_loginReq: 'Hyni ose krijoni llogari për të vazhduar.',
     pv_name: 'Emri dhe mbiemri',
     pv_email: 'E-mail',
     pv_phone: 'Telefoni',
@@ -44,12 +34,6 @@ const C = defineDict({
     pv_pay: 'Vazhdo te pagesa',
   },
   en: {
-    account: 'Customer account',
-    account_h: 'Whether customers need an account to buy.',
-    guestYes: 'As a guest or with an account',
-    guestYes_d: 'Recommended — the fewest obstacles to ordering.',
-    guestNo: 'Account required',
-    guestNo_d: 'Customers register before paying.',
     contact: 'Contact',
     contact_h: 'E-mail is always required for the order confirmation.',
     phoneReq: 'Phone required',
@@ -63,12 +47,9 @@ const C = defineDict({
     f_hidden: 'Hidden',
     marketing: 'Marketing',
     optIn: 'Marketing consent',
-    optIn_d: 'A checkbox at checkout, never pre-ticked. Consent is stored separately per channel (e-mail, SMS).',
-    langNote: 'Checkout and notification language follows the customer’s language. Cart, quantity and validation rules are checked on the server.',
+    optIn_d: 'A checkbox at checkout, never pre-ticked. The consent is saved on the customer, with the date.',
+    langNote: 'Checkout and notification language follows the customer’s language.',
     preview: 'Form preview',
-    pv_guest: 'As guest',
-    pv_login: 'Sign in',
-    pv_loginReq: 'Sign in or create an account to continue.',
     pv_name: 'Full name',
     pv_email: 'E-mail',
     pv_phone: 'Phone',
@@ -98,15 +79,7 @@ function CheckoutPreview({ c }: { c: CheckoutSettings }) {
     <div aria-hidden className="select-none rounded-xl border border-line bg-[#f7f7f7] p-3">
       <div className="mb-2.5 px-1 text-[12px] font-semibold text-muted">{t('preview')}</div>
       <div className="rounded-lg bg-white p-4 shadow-[0_1px_3px_rgb(0_0_0/0.06)] ring-1 ring-black/5">
-        {c.guest ? (
-          <div className="mb-4 grid grid-cols-2 rounded-md bg-[#f1f1f1] p-0.5 text-center text-[11.5px] font-semibold">
-            <span className="rounded bg-white py-1 text-ink shadow-sm">{t('pv_guest')}</span>
-            <span className="py-1 text-muted">{t('pv_login')}</span>
-          </div>
-        ) : (
-          <div className="mb-4 rounded-md bg-[#f1f1f1] px-2.5 py-2 text-[11.5px] font-medium text-ink-soft">{t('pv_loginReq')}</div>
-        )}
-        <div className={cn('space-y-3 transition-opacity', !c.guest && 'opacity-50')}>
+        <div className="space-y-3">
           <PreviewField label={t('pv_name')} required optionalLabel={t('pv_optional')} />
           <PreviewField label={t('pv_email')} required optionalLabel={t('pv_optional')} />
           <PreviewField label={t('pv_phone')} required={c.phoneRequired} optionalLabel={t('pv_optional')} />
@@ -135,13 +108,6 @@ export function CheckoutSection({ s, set }: SecProps) {
     <Panel lead title={ts('sec_checkout')} description={ts('sec_checkout_d')}>
       <div className="grid gap-6 min-[1360px]:grid-cols-[minmax(0,1fr)_272px]">
         <div className="min-w-0">
-          <Block title={t('account')} hint={t('account_h')}>
-            <div role="radiogroup" aria-label={t('account')} className="grid gap-2.5 md:grid-cols-2">
-              <Choice checked={c.guest} onSelect={() => patch({ guest: true })} title={t('guestYes')} description={t('guestYes_d')} />
-              <Choice checked={!c.guest} onSelect={() => patch({ guest: false })} title={t('guestNo')} description={t('guestNo_d')} />
-            </div>
-          </Block>
-
           <Block title={t('contact')} hint={t('contact_h')}>
             <ToggleRow icon={<Phone className="h-[18px] w-[18px]" />} title={t('phoneReq')} description={t('phoneReq_d')} checked={c.phoneRequired} onChange={(v) => patch({ phoneRequired: v })} />
           </Block>

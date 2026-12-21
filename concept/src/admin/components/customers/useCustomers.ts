@@ -1,8 +1,10 @@
 import { useEffect, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useDb } from '@/store/db';
+import { useSignups } from '@/store/signups';
+import { customerKey } from '@/admin/components/crm/customers';
 import { useNow } from '@/admin/components/crm/shared';
-import { buildCustomers, findDuplicates, membersOf, seedCustomerData, type CustomerRecord } from './model';
+import { buildCustomers, findDuplicates, membersOf, resolveKey, seedCustomerData, type CustomerRecord } from './model';
 import { useCustomerStore, type CustomerData } from './store';
 
 /**
@@ -26,6 +28,25 @@ export function useCustomers() {
   useEffect(() => {
     if (pending) useCustomerStore.getState().load(seededAt, pending);
   }, [pending, seededAt]);
+
+  // Newsletter sign-ups made in the shop (footer form, checkbox at checkout) become consent on the customer.
+  const signups = useSignups((s) => s.list);
+  useEffect(() => {
+    if (!signups.length || stored.seed !== seededAt) return;
+    const { manual, merges, addCustomers } = useCustomerStore.getState();
+    const known = new Set([...manual.map((m) => m.key), ...useDb.getState().orders.map(customerKey)]);
+    addCustomers(
+      signups.map((s) => ({
+        key: resolveKey(s.email, merges),
+        customer: known.has(s.email)
+          ? undefined
+          : { key: s.email, firstName: '', lastName: '', email: s.email, phone: '', city: '', address: '', lang: s.lang, source: 'newsletter' as const, createdAt: s.at },
+        tags: s.source === 'form' ? ['newsletter'] : [],
+        marketing: { email: { status: 'subscribed' as const, at: s.at, source: s.source } },
+      })),
+    );
+    useSignups.getState().clear();
+  }, [signups, stored.seed, seededAt]);
 
   const data: CustomerData = pending ?? stored;
   const customers = useMemo(() => buildCustomers({ orders, inquiries, bookings, quotes, data }), [orders, inquiries, bookings, quotes, data]);

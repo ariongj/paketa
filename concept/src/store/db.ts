@@ -15,6 +15,7 @@ import { isTracked } from '@/lib/inventory';
 import { lt } from '@/i18n';
 import { round2, uid } from '@/lib/utils';
 import { safeStorage } from './storage';
+import { useSignups } from './signups';
 import { BRAND, storageKey, useBrand } from '@/brand';
 import { useUi } from './ui';
 
@@ -728,7 +729,10 @@ export const useDb = create<DbStore>()(
 
       logAudit: (e) => set((s) => ({ audit: pushAudit(s, e) })),
 
-      resetDemo: () => set({ ...createSeed() }),
+      resetDemo: () => {
+        useSignups.getState().clear();
+        set({ ...createSeed() });
+      },
       // Older backups miss the CMS v2 lists — fill them from fresh demo data.
       importDb: (db) => {
         const seed = createSeed();

@@ -92,8 +92,8 @@ export const DEFAULT_SETTINGS: Settings = {
     { id: 'mk-al', name: T('Shqipëria & Maqedonia e Veriut', 'Albania & North Macedonia'), countries: ['AL', 'MK'], currency: 'EUR', languages: ['sq', 'en'], status: 'active' },
     { id: 'mk-eu', name: T('Eksport BE (DACH)', 'EU export (DACH)'), countries: ['DE', 'AT', 'CH'], currency: 'EUR', languages: ['en'], status: 'draft' },
   ],
-  checkout: { guest: true, phoneRequired: true, companyField: 'optional', marketingOptIn: true },
-  privacy: { cookieBanner: true },
+  checkout: { phoneRequired: true, companyField: 'optional', marketingOptIn: true },
+  privacy: { cookieBanner: false },
 };
 
 /* ------------------------------------------------------------------ */

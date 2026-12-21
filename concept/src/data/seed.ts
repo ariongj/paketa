@@ -16,20 +16,20 @@ export const DB_VERSION = 2;
  * [path, width, height, bytes].
  */
 const IMAGES: [string, number, number, number][] = [
-  ['banner/etiketa.webp', 360, 180, 3926],
-  ['banner/festat.webp', 360, 180, 5660],
-  ['banner/kuti-produktesh.webp', 360, 180, 4056],
-  ['banner/kuti-ushqimore.webp', 360, 180, 4892],
-  ['banner/shrink.webp', 360, 180, 3528],
+  ['banner/etiketa.webp', 1200, 600, 21898],
+  ['banner/festat.webp', 1200, 600, 26032],
+  ['banner/kuti-produktesh.webp', 1200, 600, 21692],
+  ['banner/kuti-ushqimore.webp', 1200, 600, 23578],
+  ['banner/shrink.webp', 1200, 600, 18292],
   ['c/etiketa.webp', 1200, 1200, 44812],
-  ['c/finishing.webp', 360, 360, 5328],
+  ['c/finishing.webp', 1200, 1200, 24688],
   ['c/kuti-produktesh.webp', 1200, 1200, 51878],
   ['c/kuti-ushqimore.webp', 1200, 1200, 54764],
-  ['c/materiale-promovuese.webp', 360, 360, 7248],
-  ['c/qese-letre.webp', 360, 360, 6994],
-  ['misc/production.webp', 324, 576, 14256],
-  ['misc/range.webp', 480, 240, 13476],
-  ['og.jpg', 360, 189, 13409],
+  ['c/materiale-promovuese.webp', 1200, 1200, 35002],
+  ['c/qese-letre.webp', 1200, 1200, 35202],
+  ['misc/production.webp', 1080, 1920, 62426],
+  ['misc/range.webp', 1600, 800, 66538],
+  ['og.jpg', 1200, 630, 82598],
 ];
 
 /** Product photos are 1200 × 1200 WebP — bytes per file. */
