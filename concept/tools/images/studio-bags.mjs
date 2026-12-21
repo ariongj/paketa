@@ -1,6 +1,6 @@
 // Three bags rendered by the 3D studio itself → public/images/studio/studio-bags.webp (homepage and paper-bag pages).
 // Run it again after changing the bag model or the examples:
-//   npm run build && npx vite preview --port 4173 &   then   node tools/images/studio-bags.mjs http://localhost:4173
+//   npm run build && npm run preview npx vite preview --port 4173 &   then   node tools/images/studio-bags.mjs http://localhost:4173   then   node tools/images/studio-bags.mjs http://localhost:3371
 // Needs Playwright (global or local) and Python with pillow. The examples used carry no shop name on purpose.
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const base = process.argv[2] || 'http://localhost:4173', ids = (process.argv[3] || 'kafe,luksoze,butik').split(','), only = process.argv[4];
+const base = process.argv[2] || 'http://localhost:3371', ids = (process.argv[3] || 'kafe,luksoze,butik').split(','), only = process.argv[4];
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public', 'images', 'studio');
 const tmp = only || mkdtempSync(join(tmpdir(), 'bags-'));
 mkdirSync(tmp, { recursive: true });

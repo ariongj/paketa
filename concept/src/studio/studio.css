@@ -121,7 +121,9 @@ body.embed #stage { height: 100% !important; }
   #panel { width: auto; flex: 1; border-left: 0; border-top: 1px solid var(--line); }
   .steps { padding-block: 8px; }
   .hud span { display: none; }
-  #tools { bottom: 8px; right: 10px; }
+  /* the bag stands in the middle of a low stage: both button groups go to the sides, so nothing covers its handles */
+  #views { flex-direction: column; align-items: flex-start; top: 10px; left: 10px; gap: 5px; }
+  #tools { flex-direction: column; bottom: 8px; right: 8px; }
   .light { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } #boot span { animation: none; } }

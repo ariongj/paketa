@@ -519,6 +519,7 @@ export function ProjectsSection({ data }: { data: DataOf<'projects'> }) {
 /* Stats + vision                                                      */
 /* ------------------------------------------------------------------ */
 export function StatsSection({ data }: { data: DataOf<'stats'> }) {
+  const lang = useLang();
   const l = useL();
   const h = useDict(H);
   return (
@@ -527,7 +528,7 @@ export function StatsSection({ data }: { data: DataOf<'stats'> }) {
         <div className={cn('grid gap-12 lg:items-center lg:gap-16', data.image && 'lg:grid-cols-[1.1fr_1fr]')}>
           <Reveal>
             <div className="eyebrow">{h('statsEyebrow')}</div>
-            <blockquote className="display mt-5 text-[30px] leading-[1.12] text-ink sm:text-[40px]">„{l(data.quote)}“</blockquote>
+            <blockquote className="display mt-5 text-[30px] leading-[1.12] text-ink sm:text-[40px]">{lang === 'sq' ? '„' : '“'}{l(data.quote)}{lang === 'sq' ? '“' : '”'}</blockquote>
             <div className="mono mt-6 flex items-center gap-3 text-[11px] uppercase tracking-[0.16em] text-muted">
               <span className="h-px w-8 bg-ink/30" /> {h('vision')}
             </div>

@@ -114,7 +114,7 @@ export function HeroSection({ slides: own, autoplay: auto }: { slides: HeroSlide
           {/* Slide controls */}
           {count > 1 && (
             <div className="mt-12 flex items-center gap-5 lg:mt-16">
-              <span className="mono text-[12px] tabular-nums text-white/50">
+              <span className="mono whitespace-nowrap text-[12px] tabular-nums text-white/50">
                 <span className="text-white">{String(cur + 1).padStart(2, '0')}</span> / {String(count).padStart(2, '0')}
               </span>
               <div className="flex gap-1.5">

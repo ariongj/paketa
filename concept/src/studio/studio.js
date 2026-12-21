@@ -935,7 +935,7 @@ let tween = null;
 function viewTarget(name) {
   const v = VIEWS[name], H = state.H + (state.pose === 'relaxed' ? 0 : handleDrop() * 0.75), size = Math.max(H, state.W * 1.1) * CM;
   const target = new THREE.Vector3(0, (name === 'top' ? state.H * v.ty : H * v.ty) * CM, 0);
-  const dist = size / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * (camera.aspect < 1 ? 1.35 / camera.aspect : 1.35);
+  const dist = size / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * (embed ? 1.5 : 1.35) / Math.min(1, camera.aspect);
   const pos = new THREE.Vector3(...v.dir).normalize().multiplyScalar(dist).add(target);
   return { pos, target };
 }
@@ -1442,7 +1442,9 @@ composer.addPass(new OutputPass());
 let aoScale = 0.5;
 function resize() {
   const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight), pr = renderer.getPixelRatio();
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  if (embed) camera.setViewOffset(w, h, 0, 24, w, h);   // a little higher in the frame: the homepage puts its example buttons below
+  camera.updateProjectionMatrix();
   composer.setPixelRatio(pr); composer.setSize(w, h);
   if (aoScale > 0) gtao.setSize(Math.max(1, Math.round(w * pr * aoScale)), Math.max(1, Math.round(h * pr * aoScale)));
   dirty = true;

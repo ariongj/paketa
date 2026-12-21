@@ -62,6 +62,26 @@ jobs:
           sed -i "0,/<head>/s##<head>${SNIPPET}#" dist/404.html
           grep -q "/paketa/print" dist/404.html
 
+      # Unbranded packaging-shop concept (source in concept/) — published under /paketa/concept/.
+      - name: Install the concept (concept/)
+        working-directory: concept
+        run: npm ci
+
+      - name: Build the concept (base /paketa/concept/)
+        working-directory: concept
+        run: npm run build
+        env:
+          BASE_PATH: /paketa/concept/
+
+      # Same forwarding for its deep links as for print/ above.
+      - name: Add the concept to the site
+        run: |
+          mkdir -p dist/concept
+          cp -r concept/dist/. dist/concept/
+          SNIPPET="<script>(function(){var b='/paketa/concept',l=location;if(l.pathname===b||l.pathname.indexOf(b+'/')===0){l.replace(b+'/?__p='+encodeURIComponent(l.pathname.slice(b.length)+l.search+l.hash));}})();</script>"
+          sed -i "0,/<head>/s##<head>${SNIPPET}#" dist/404.html
+          grep -q "/paketa/concept" dist/404.html
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

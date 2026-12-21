@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, FileCheck2, Home, Package, Send, Timer, X } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Accent, Img } from '@/components/ui/misc';
-import { useDict, useL } from '@/i18n';
+import { useDict, useL, useLang } from '@/i18n';
 import { useDb } from '@/store/db';
 import { useProduct } from '@/store/hooks';
 import { cn } from '@/lib/utils';
@@ -263,6 +263,7 @@ export default function QuoteRequest() {
 
 /* ------------------------------------------------------------------ */
 function Review({ form, onEdit, productName }: { form: RfqForm; onEdit: (i: number) => void; productName?: string }) {
+  const lang = useLang();
   const t = useDict(QT);
   const rows = useSpecRows(form);
   const Icon = form.kind ? KIND_ICON[form.kind] : Package;
@@ -339,7 +340,7 @@ function Review({ form, onEdit, productName }: { form: RfqForm; onEdit: (i: numb
               {form.email} · {form.phone}
               {form.city && ` · ${form.city}`}
             </div>
-            {form.message && <p className="mt-2 text-muted">„{form.message}“</p>}
+            {form.message && <p className="mt-2 text-muted">{lang === 'sq' ? '„' : '“'}{form.message}{lang === 'sq' ? '“' : '”'}</p>}
           </div>,
         )}
       </div>

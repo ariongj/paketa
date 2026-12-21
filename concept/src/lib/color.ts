@@ -41,6 +41,17 @@ export function isHex(v: string) {
   return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.trim());
 }
 
+/** Relative luminance (WCAG) of a #rrggbb colour. */
+const luminance = (hex: string) =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+
+/** 400 is the brand's text colour on the dark sections: a dark brand colour is lightened until it reads well there. */
+function onDark(h: number, s: number, l: number) {
+  let hex = hslToHex(h, s, l);
+  while (l < 90 && (luminance(hex) + 0.05) / (luminance('#131315') + 0.05) < 5.5) hex = hslToHex(h, s, (l += 2));
+  return hex;
+}
+
 export function brandScale(hex: string): Record<string, string> {
   const [h, s, l] = hexToHsl(hex);
   const sat = (d: number) => Math.max(0, Math.min(100, s + d));
@@ -49,7 +60,7 @@ export function brandScale(hex: string): Record<string, string> {
     100: hslToHex(h, sat(-15), 93),
     200: hslToHex(h, sat(-10), 85),
     300: hslToHex(h, sat(-5), 73),
-    400: hslToHex(h, s, Math.min(62, l + 18)),
+    400: onDark(h, s, Math.min(62, l + 18)),
     500: hslToHex(h, s, Math.min(52, l + 8)),
     600: hex,
     700: hslToHex(h, s, Math.max(8, l - 7)),

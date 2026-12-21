@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 
 /** Routes where the pill would sit on top of forms, cart lines or the sticky buy bar. */
 const NO_BADGE = /^\/(shporta|pagesa|porosia|kerko-oferte)(\/|$)/;
-const NO_BADGE_MOBILE = /^\/produkt\//;
+const NO_BADGE_MOBILE = /^\/(produkt\/|studio-3d)/;
 
 /**
  * Floating "demo store → open the CMS" pill (Settings → demo banner). Hidden inside the builder preview and on the
