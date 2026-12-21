@@ -10,11 +10,11 @@ import { SD, STUDIO_PATH, studioApi } from './model';
 
 /** Examples offered under the live bag: ids of studio examples (SAMPLES in src/studio/studio.js) and their two colours. */
 const PICKS = [
-  { id: 'premium', sq: 'Premium', en: 'Premium', a: '#f6f5f2', b: '#80298f' },
+  { id: 'premium', sq: 'Premium', en: 'Premium', a: '#f6f5f2', b: 'var(--color-brand-600)' },
   { id: 'butik', sq: 'Folje ari', en: 'Gold foil', a: '#17171a', b: '#d6b25a' },
-  { id: 'kafe', sq: 'Kraft', en: 'Kraft', a: '#b98b5d', b: '#17171a' },
-  { id: 'luksoze', sq: 'Me motiv', en: 'Patterned', a: '#f6f5f2', b: '#80298f' },
-  { id: 'ngjyre', sq: 'Ngjyrë e plotë', en: 'Full colour', a: '#e772c4', b: '#17171a' },
+  { id: 'kafe', sq: 'Kraft', en: 'Kraft', a: '#b98b5d', b: '#d9a39c' },
+  { id: 'luksoze', sq: 'Me motiv', en: 'Patterned', a: '#1f4d3a', b: '#d6b25a' },
+  { id: 'ngjyre', sq: 'Ngjyrë e plotë', en: 'Full colour', a: 'var(--color-brand-600)', b: '#f6f5f2' },
 ];
 const STAGE = 'ebebec';
 
@@ -116,7 +116,7 @@ export function StudioShowcase() {
               </div>
             </div>
 
-            <div ref={box} className="relative h-[440px] overflow-hidden rounded-[22px] bg-[#ebebec] sm:h-[520px] sm:rounded-[28px] lg:h-auto lg:min-h-[600px]">
+            <div ref={box} className="relative h-[440px] overflow-hidden rounded-[22px] bg-[#e7e7e8] sm:h-[520px] sm:rounded-[28px] lg:h-auto lg:min-h-[600px]">
               <Img
                 src="/images/studio/studio-bags.webp"
                 alt={t('bandAlt')}

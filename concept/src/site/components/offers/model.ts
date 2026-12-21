@@ -88,30 +88,8 @@ export function valueText(d: Discount | undefined, lang: Lang, words: { free: st
   return words.bxgy;
 }
 
-/* ------------------------------------------------------------------ */
-/* Dates — Chrome ships without Albanian Intl data, so month names are  */
-/* spelled out here for SQ                                              */
-/* ------------------------------------------------------------------ */
-const SQ_MONTHS = ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
-const SQ_NATIVE = (() => {
-  try {
-    return Intl.DateTimeFormat.supportedLocalesOf(['sq']).length > 0;
-  } catch {
-    return false;
-  }
-})();
-
-export function longDate(iso: string, lang: Lang) {
-  const d = new Date(iso);
-  if (lang === 'sq' && !SQ_NATIVE) return `${d.getDate()} ${SQ_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-  return date(d, lang, { day: 'numeric', month: 'long', year: 'numeric' });
-}
-
-export function shortDate(iso: string, lang: Lang) {
-  const d = new Date(iso);
-  if (lang === 'sq' && !SQ_NATIVE) return `${d.getDate()} ${SQ_MONTHS[d.getMonth()]}`;
-  return date(d, lang, { day: 'numeric', month: 'long' });
-}
+export const longDate = (iso: string, lang: Lang) => date(iso, lang, { day: 'numeric', month: 'long', year: 'numeric' });
+export const shortDate = (iso: string, lang: Lang) => date(iso, lang, { day: 'numeric', month: 'long' });
 
 /** Whole days left (0 = last day), or null without an end date. */
 export function daysLeft(endsAt: string | undefined, now = Date.now()) {

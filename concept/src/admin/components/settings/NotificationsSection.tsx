@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Overlay';
 import { LANGS, defineDict, interpolate, useDict, useLang } from '@/i18n';
-import { dateTime, money, timeAgo } from '@/lib/format';
+import { date, dateTime, money, timeAgo } from '@/lib/format';
 import type { Lang, NotificationEvent, NotificationTemplate } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useDb } from '@/store/db';
@@ -216,7 +216,6 @@ function useSamples(lang: Lang) {
     const b = [...bookings].filter((x) => new Date(x.start).getTime() >= now).sort((x, y) => x.start.localeCompare(y.start))[0] ?? bookings[0];
     const svc = services.find((s) => s.id === b?.serviceId);
     const start = b ? new Date(b.start) : new Date();
-    const locale = lang === 'sq' ? 'sq-AL' : 'en-GB';
     return {
       order: {
         number: o?.number ?? 'KT-1042',
@@ -229,8 +228,8 @@ function useSamples(lang: Lang) {
       booking: {
         name: b?.customerName ?? 'Driton Berisha',
         email: b?.email ?? 'klienti@example.com',
-        date: start.toLocaleDateString(locale, { day: 'numeric', month: 'long' }),
-        time: start.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+        date: date(start, lang, { day: 'numeric', month: 'long' }),
+        time: date(start, lang, { hour: '2-digit', minute: '2-digit' }),
         service: svc ? svc.name[lang] || svc.name.sq : lang === 'sq' ? 'Konsultë për paketim' : 'Packaging consultation',
       },
     };

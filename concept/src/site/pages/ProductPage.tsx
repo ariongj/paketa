@@ -7,10 +7,9 @@ import { ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/misc';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { useDict, useL, useLang } from '@/i18n';
+import { useDict, useL } from '@/i18n';
 import { useUi } from '@/store/ui';
 import { useActiveProducts, useCategory, useProduct } from '@/store/hooks';
-import { money } from '@/lib/format';
 import { PD } from '@/site/components/product/dict';
 import { useConfigurator } from '@/site/components/product/useConfigurator';
 import { Gallery } from '@/site/components/product/Gallery';
@@ -18,8 +17,6 @@ import { BuyBox } from '@/site/components/product/BuyBox';
 import { DetailTabs } from '@/site/components/product/DetailTabs';
 import { StickyBar } from '@/site/components/product/StickyBar';
 import { ProductRail } from '@/site/components/product/ProductRail';
-import { qtyText } from '@/site/components/product/print';
-import { common } from '@/i18n/common';
 import { site } from '@/i18n/site';
 
 export default function ProductPage() {
@@ -62,10 +59,8 @@ function NotFoundProduct() {
 
 function ProductView({ product }: { product: Product }) {
   const t = useDict(PD);
-  const tc = useDict(common);
   const ts = useDict(site);
   const l = useL();
-  const lang = useLang();
   const category = useCategory(product.categoryId);
   const all = useActiveProducts();
   const recentIds = useUi((s) => s.recentlyViewed);
@@ -103,11 +98,6 @@ function ProductView({ product }: { product: Product }) {
       return;
     }
     addToCart({ productId: product.id, qty: cfg.qty, options: cfg.options, installation: cfg.installation, artwork: cfg.artwork() });
-    const qty = `${qtyText(cfg.qty, lang)} ${cfg.run ? t('pieces') : ''}`.trim();
-    toast.success(t('added'), {
-      description: `${l(product.name)} · ${qty} · ${money(cfg.total, lang)} ${tc('exclVat')}`,
-      action: { label: t('viewCart'), onClick: () => setCartOpen(true) },
-    });
     setCartOpen(true);
   };
 

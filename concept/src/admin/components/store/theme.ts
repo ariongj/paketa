@@ -16,7 +16,7 @@ export type SlideLayout = 'full' | 'inset' | 'layered';
 
 export interface StoreTheme {
   logo: LogoVariant;
-  /** Header logo height on desktop, px (the full logo is ≈ 5.15 × wider than high) */
+  /** Header logo height on desktop, px (the width follows the shop name) */
   logoSize: number;
   font: FontPair;
   density: Density;

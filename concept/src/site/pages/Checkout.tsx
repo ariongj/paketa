@@ -384,6 +384,7 @@ export default function Checkout() {
       toast.error(t('fixErrors'));
       return;
     }
+    toast.dismiss();   // an earlier "check the fields" message has done its job
     setBusy(true);
     if (payment === 'card') {
       setPhase('processing');

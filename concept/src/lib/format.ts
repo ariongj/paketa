@@ -1,7 +1,6 @@
 import type { Lang, Unit } from './types';
 
 const LOCALE: Record<Lang, string> = { sq: 'de-DE', en: 'en-IE' };
-const DATE_LOCALE: Record<Lang, string> = { sq: 'sq-AL', en: 'en-GB' };
 
 /** 1.249,00 € (SQ) — €1,249.00 (EN) */
 export function money(value: number, lang: Lang = 'sq', opts: { decimals?: boolean } = {}) {
@@ -29,13 +28,28 @@ export function num(value: number, lang: Lang = 'sq', maxDecimals = 2) {
   return new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: maxDecimals }).format(value);
 }
 
+/* Browsers ship without Albanian date names (Chrome falls back to the visitor's own language, "12/21/2026"), so they are spelled out here. */
+const SQ_MONTHS = ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
+const SQ_MONTHS_SHORT = ['jan', 'shk', 'mar', 'pri', 'maj', 'qer', 'korr', 'gush', 'sht', 'tet', 'nën', 'dhj'];
+const SQ_DAYS = ['e diel', 'e hënë', 'e martë', 'e mërkurë', 'e enjte', 'e premte', 'e shtunë'];
+const SQ_DAYS_SHORT = ['Die', 'Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht'];
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+function sqDate(d: Date, o: Intl.DateTimeFormatOptions) {
+  const day = o.day || o.dateStyle, year = o.year || o.dateStyle, month = o.month ?? (o.dateStyle ? 'short' : undefined);
+  const m = d.getMonth();
+  let dm: string;
+  if (month === '2-digit' || month === 'numeric') dm = [day && pad2(d.getDate()), pad2(m + 1), year && d.getFullYear()].filter(Boolean).join('.');
+  else dm = [day && d.getDate(), month && (month === 'long' ? SQ_MONTHS[m] : SQ_MONTHS_SHORT[m]), year && d.getFullYear()].filter(Boolean).join(' ');
+  const wd = o.weekday ? (o.weekday === 'long' ? SQ_DAYS : SQ_DAYS_SHORT)[d.getDay()] : '';
+  const time = o.hour || o.minute || o.timeStyle ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}` : '';
+  return [wd, dm, time].filter(Boolean).join(', ');
+}
+
+/** 21 dhj 2026 (SQ) — 21 Dec 2026 (EN) */
 export function date(iso: string | Date, lang: Lang = 'sq', opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) {
   const d = typeof iso === 'string' ? new Date(iso) : iso;
-  try {
-    return new Intl.DateTimeFormat(DATE_LOCALE[lang], opts).format(d);
-  } catch {
-    return new Intl.DateTimeFormat('en-GB', opts).format(d);
-  }
+  return lang === 'sq' ? sqDate(d, opts) : new Intl.DateTimeFormat('en-GB', opts).format(d);
 }
 
 export function dateTime(iso: string, lang: Lang = 'sq') {

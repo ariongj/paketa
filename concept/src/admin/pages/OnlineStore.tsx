@@ -286,7 +286,7 @@ export default function OnlineStore() {
             bodyClassName="bg-[#f6f6f6] rounded-b-xl"
           >
             <div className="mx-auto max-w-[360px]">
-              <StorePreview brand={form.brandColor} theme={form.theme} lang={lang} words={{ eyebrow: t('sampleEyebrow'), text: t('sampleText'), cta: t('sampleCta'), cta2: t('sampleCta2'), badge: t('sampleBadge') }} />
+              <StorePreview draft={{ name: form.companyName, logo: form.logo }} brand={form.brandColor} theme={form.theme} lang={lang} words={{ eyebrow: t('sampleEyebrow'), text: t('sampleText'), cta: t('sampleCta'), cta2: t('sampleCta2'), badge: t('sampleBadge') }} />
             </div>
           </Card>
         </div>
@@ -310,7 +310,7 @@ export default function OnlineStore() {
                     <div className="rounded-xl border border-line bg-white p-4">
                       <div className="flex items-center gap-2">
                         <span className="grid h-7 w-7 place-items-center rounded-full bg-ink/[0.05]" style={storefrontVars(form.brandColor)}>
-                          <LogoMark className="h-4! w-auto" />
+                          <LogoMark className="h-4! w-auto" draft={{ name: form.companyName, logo: form.logo }} />
                         </span>
                         <div className="min-w-0 leading-tight">
                           <div className="truncate text-[12.5px] text-ink">{settings.companyName}</div>
@@ -361,7 +361,7 @@ export default function OnlineStore() {
                     <div className="mb-1.5 text-[13px] font-semibold text-ink-soft">{t('maintPreview')}</div>
                     <div className="grid min-h-[132px] place-items-center rounded-xl border border-line bg-paper px-5 py-6 text-center" style={storefrontVars(form.brandColor)}>
                       <div>
-                        <Logo className="mx-auto h-9!" />
+                        <Logo className="mx-auto h-9!" draft={{ name: form.companyName, logo: form.logo }} />
                         <p className="mx-auto mt-3 max-w-[300px] text-[12.5px] leading-relaxed text-ink-soft">{lt(form.theme.maintenance.message, lang)}</p>
                       </div>
                     </div>
@@ -507,9 +507,10 @@ function QuickLink({ to, icon, title, text }: { to: string; icon: ReactNode; tit
 /* ------------------------------------------------------------------ */
 /* Domain (PDF p.37 "preferenca, SEO dhe domeni")                       */
 /* ------------------------------------------------------------------ */
+/** Example records: replace them with those of the hosting the shop ends up on. */
 const DNS = [
-  { type: 'A', name: '@', value: '185.199.108.153' },
-  { type: 'CNAME', name: 'www', value: 'ariongj.github.io' },
+  { type: 'A', name: '@', value: '203.0.113.10' },
+  { type: 'CNAME', name: 'www', value: 'hosting.example' },
 ];
 
 function DomainCard({ theme, onChecked }: { theme: StoreTheme; onChecked: (at: string) => void }) {

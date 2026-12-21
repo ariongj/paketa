@@ -10,6 +10,7 @@ import { fileExt, fileSize, qtyText } from '@/site/components/product/print';
 import { QT } from './dict';
 import { RFQ_KINDS, type RfqKind } from './kinds';
 import { COLOURS, FINISHES, KIND_ICON, MATERIALS, QTY_PRESETS, RFQ_FILE_EXT, SIZE_MODE, sizeText, type RfqForm } from './model';
+import { date } from '@/lib/format';
 
 type Patch = (p: Partial<RfqForm> | ((f: RfqForm) => Partial<RfqForm>)) => void;
 export type RfqErrors = Partial<Record<'kind' | 'qty' | 'name' | 'email' | 'phone', string>>;
@@ -318,7 +319,7 @@ export function useSpecRows(form: RfqForm) {
   if (form.material) rows.push([t('material'), form.material]);
   rows.push([t('colours'), `${t(`c_${form.colours}`)}${form.pantone.trim() && form.colours !== 'cmyk' && form.colours !== 'none' ? ` · ${form.pantone.trim()}` : ''}`]);
   if (form.finishes.length) rows.push([t('finishes'), form.finishes.map((f) => t(`f_${f}`)).join(', ')]);
-  if (form.deadline || form.flexible) rows.push([t('deadline'), [form.deadline ? new Date(form.deadline).toLocaleDateString(lang === 'sq' ? 'de-DE' : 'en-GB') : '', form.flexible ? t('deadlineFlexible').toLowerCase() : ''].filter(Boolean).join(' · ')]);
+  if (form.deadline || form.flexible) rows.push([t('deadline'), [form.deadline ? date(form.deadline, lang) : '', form.flexible ? t('deadlineFlexible').toLowerCase() : ''].filter(Boolean).join(' · ')]);
   return rows;
 }
 

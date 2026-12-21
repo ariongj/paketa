@@ -331,7 +331,7 @@ export default function Markets() {
         </Callout>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[320px_1fr]">
+      <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
         {/* Market list */}
         <Card title={t('markets')} padded={false} className="lg:sticky lg:top-[72px]">
           <ul className="p-2">
@@ -514,7 +514,7 @@ export default function Markets() {
               </div>
             </Card>
 
-            <div className="grid gap-4 sm:gap-5 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-2">
               <Card
                 title={
                   <span className="flex items-center gap-2">

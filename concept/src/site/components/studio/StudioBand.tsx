@@ -28,7 +28,7 @@ export function StudioBand({ className, compact }: { className?: string; compact
               </ButtonLink>
             </div>
           </div>
-          <Link to={STUDIO_PATH} aria-label={t('bandCta')} className={cn('group relative block overflow-hidden bg-[#e7e6ea]', compact ? 'min-h-[220px]' : 'min-h-[240px] lg:min-h-[380px]')}>
+          <Link to={STUDIO_PATH} aria-label={t('bandCta')} className={cn('group relative block overflow-hidden bg-[#e7e7e8]', compact ? 'min-h-[220px]' : 'min-h-[240px] lg:min-h-[380px]')}>
             <Img src={BAGS} alt={t('bandAlt')} className="absolute inset-0 h-full w-full object-contain p-3 transition-transform duration-700 ease-out group-hover:scale-[1.03] sm:p-5" />
           </Link>
         </div>

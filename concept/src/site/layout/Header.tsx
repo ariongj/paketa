@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { ArrowRight, ArrowUpRight, ChevronDown, FileText, Heart, Mail, Menu, Phone, Rotate3d, Search, ShoppingBag } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -324,6 +324,30 @@ function LinksMenu({ item, onClose }: { item: NavItem; onClose: () => void }) {
 /* ------------------------------------------------------------------ */
 /* Header                                                              */
 /* ------------------------------------------------------------------ */
+/**
+ * Whether the full menu fits next to the logo and the buttons. Measured, not tied to a screen width, because the shop name,
+ * logo size and menu entries all come from the CMS. When it does not fit, the header shows the menu button instead.
+ */
+function useMenuFits() {
+  const row = useRef<HTMLDivElement>(null);
+  const [fits, setFits] = useState(() => window.innerWidth >= 1280);
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const [logo, menu, actions] = ['logo', 'menu', 'actions'].map((k) => el.querySelector<HTMLElement>(`[data-fit="${k}"]`)!);
+    const measure = () => {
+      const { paddingLeft, paddingRight } = getComputedStyle(el);
+      const room = el.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      setFits(logo.offsetWidth + menu.offsetWidth + actions.offsetWidth + 44 <= room);
+    };
+    measure();
+    const seen = new ResizeObserver(measure);
+    [el, logo, menu, actions].forEach((x) => seen.observe(x));
+    return () => seen.disconnect();
+  }, []);
+  return { row, fits };
+}
+
 export function Header({ transparentTop = false }: { transparentTop?: boolean }) {
   const t = useDict(site);
   const d = useDict(D);
@@ -338,6 +362,7 @@ export function Header({ transparentTop = false }: { transparentTop?: boolean })
   const setSearchOpen = useUi((s) => s.setSearchOpen);
   const [mobileOpen, setMobileOpen] = useState(false);
   const nav = useMainNav();
+  const { row, fits } = useMenuFits();
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 24);
@@ -377,55 +402,57 @@ export function Header({ transparentTop = false }: { transparentTop?: boolean })
         )}
         onMouseLeave={() => setOpen(null)}
       >
-        <div className="container-x flex h-[72px] items-center gap-2">
-          <button className={cn(iconBtn, '-ml-2 lg:hidden')} onClick={() => setMobileOpen(true)} aria-label={d('open')}>
+        <div ref={row} className="container-x flex h-[72px] items-center gap-2">
+          <button className={cn(iconBtn, '-ml-2', fits && 'hidden')} onClick={() => setMobileOpen(true)} aria-label={d('open')}>
             <Menu className="h-5 w-5" />
           </button>
-          <Link to="/" className="shrink-0" aria-label={brand}>
+          <Link to="/" data-fit="logo" className="shrink-0" aria-label={brand}>
             <SiteLogo tone={tone} />
           </Link>
 
-          <nav className="ml-4 hidden items-center lg:flex xl:ml-8">
-            {nav.map((n) => {
-              const active = inSection(n, location.pathname);
-              const dropdown = isShop(n) || n.children.length > 0;
-              if (dropdown)
-                return (
-                  <button
-                    key={n.id}
-                    type="button"
-                    onMouseEnter={() => setOpen(n.id)}
-                    onClick={() => setOpen((m) => (m === n.id ? null : n.id))}
-                    className={linkCls(active || open === n.id)}
-                    aria-expanded={open === n.id}
-                    aria-haspopup="true"
-                  >
-                    {n.label}
-                    <ChevronDown className={cn('h-3.5 w-3.5 opacity-60 transition-transform', open === n.id && 'rotate-180')} />
-                    {activeBar(active)}
-                  </button>
-                );
-              if (n.external)
-                return (
-                  <a key={n.id} href={n.to} target="_blank" rel="noreferrer" onMouseEnter={() => setOpen(null)} className={linkCls(false)}>
-                    {n.label}
-                  </a>
-                );
-              if (!n.to) return null;
-              return (
-                <NavLink key={n.id} to={n.to} onMouseEnter={() => setOpen(null)} className={({ isActive }) => linkCls(isActive || active)}>
-                  {({ isActive }) => (
-                    <>
+          <div className={fits ? 'ml-4 xl:ml-6' : 'invisible absolute h-0 w-0 overflow-hidden'}>
+            <nav data-fit="menu" className="flex w-max items-center">
+              {nav.map((n) => {
+                const active = inSection(n, location.pathname);
+                const dropdown = isShop(n) || n.children.length > 0;
+                if (dropdown)
+                  return (
+                    <button
+                      key={n.id}
+                      type="button"
+                      onMouseEnter={() => setOpen(n.id)}
+                      onClick={() => setOpen((m) => (m === n.id ? null : n.id))}
+                      className={linkCls(active || open === n.id)}
+                      aria-expanded={open === n.id}
+                      aria-haspopup="true"
+                    >
                       {n.label}
-                      {activeBar(isActive || active)}
-                    </>
-                  )}
-                </NavLink>
-              );
-            })}
-          </nav>
+                      <ChevronDown className={cn('h-3.5 w-3.5 opacity-60 transition-transform', open === n.id && 'rotate-180')} />
+                      {activeBar(active)}
+                    </button>
+                  );
+                if (n.external)
+                  return (
+                    <a key={n.id} href={n.to} target="_blank" rel="noreferrer" onMouseEnter={() => setOpen(null)} className={linkCls(false)}>
+                      {n.label}
+                    </a>
+                  );
+                if (!n.to) return null;
+                return (
+                  <NavLink key={n.id} to={n.to} onMouseEnter={() => setOpen(null)} className={({ isActive }) => linkCls(isActive || active)}>
+                    {({ isActive }) => (
+                      <>
+                        {n.label}
+                        {activeBar(isActive || active)}
+                      </>
+                    )}
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
 
-          <div className="ml-auto flex items-center gap-0.5">
+          <div data-fit="actions" className="ml-auto flex shrink-0 items-center gap-0.5">
             <button className={iconBtn} onClick={() => setSearchOpen(true)} aria-label={t('searchPlaceholder')}>
               <Search className="h-[19px] w-[19px]" />
             </button>
@@ -441,17 +468,11 @@ export function Header({ transparentTop = false }: { transparentTop?: boolean })
                 </span>
               )}
             </button>
-            {/* hidden between lg and xl, where the full menu leaves no room for it */}
-            <Link
-              to={STUDIO_PATH}
-              className={cn(iconBtn, 'max-sm:hidden lg:max-xl:hidden')}
-              aria-label={sd('nav')}
-              title={sd('nav')}
-            >
+            <Link to={STUDIO_PATH} className={cn(iconBtn, 'max-sm:hidden')} aria-label={sd('nav')} title={sd('nav')}>
               <Rotate3d className="h-[19px] w-[19px]" />
               <span aria-hidden className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-white/80" />
             </Link>
-            <div className="hidden xl:block">
+            <div className="max-md:hidden">
               <LangSwitcher tone={solid ? 'dark' : 'light'} compact />
             </div>
             <ButtonLink to="/kerko-oferte" size="sm" className="ml-2 h-10 px-5 max-sm:hidden" iconRight={<ArrowRight className="h-4 w-4" />}>

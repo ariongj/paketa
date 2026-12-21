@@ -3,7 +3,7 @@
 import { KeyRound, ListTree, Plug, RefreshCw, Unplug } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useL, useLang } from '@/i18n';
-import { timeAgo } from '@/lib/format';
+import { dateTime, timeAgo } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { StatusMark } from '@/admin/components/analytics/ui';
 import { fmtDayYear } from '@/admin/components/analytics/fmt';
@@ -93,7 +93,7 @@ export function IntegrationCard({
       <dl className="grid grid-cols-2 gap-px border-y border-line/70 bg-line/70 text-[12.5px]">
         <div className="bg-white px-5 py-2.5">
           <dt className="text-muted">{t('lastSync')}</dt>
-          <dd className="mt-0.5 font-semibold text-ink" title={lastSync ? new Date(lastSync).toLocaleString() : undefined}>
+          <dd className="mt-0.5 font-semibold text-ink" title={lastSync ? dateTime(new Date(lastSync).toISOString(), lang) : undefined}>
             {lastSync ? timeAgo(lastSync, lang) : t('never')}
           </dd>
         </div>

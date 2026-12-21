@@ -239,8 +239,49 @@ scene.add(key, key.target);
 const backFill = new THREE.DirectionalLight(0xf4f2ff, 0.5);   // no shadow: it only keeps the far side of the bag readable
 scene.add(backFill, backFill.target);
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShadowMaterial({ opacity: 0.2 }));
-ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+// Shadow on the table. The key light is a wide softbox, so the shadow is sharp where the bag stands and melts away further out.
+// The bag is flattened onto the floor from 40 points across the lamp and the results are averaged into one small picture, seen from
+// above. Each layer sits a little higher than the one before, so a layer counts once per pixel however many folds overlap in it.
+// Redrawn only when the bag or the light changes, so turning the bag costs nothing extra.
+const groundShadow = (() => {
+  const SPAN = 3, LAYERS = 40, target = new THREE.WebGLRenderTarget(768, 768, { generateMipmaps: false });
+  const top = new THREE.OrthographicCamera(-SPAN / 2, SPAN / 2, SPAN / 2, -SPAN / 2, 0.1, 2);
+  top.position.set(0, 1, 0); top.up.set(0, 0, -1); top.lookAt(0, 0, 0);
+  const stage3 = new THREE.Scene(), step = 6 / 255;
+  const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(step, step, step, THREE.LinearSRGBColorSpace), side: THREE.DoubleSide, toneMapped: false, transparent: true,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthFunc: THREE.LessDepth });
+  const cast = new THREE.InstancedMesh(new THREE.BufferGeometry(), mat, LAYERS); cast.frustumCulled = false; stage3.add(cast);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(SPAN, SPAN), new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: target.texture, transparent: true, depthWrite: false, opacity: 0.27 }));
+  floor.rotation.x = -Math.PI / 2;
+  const m = new THREE.Matrix4(), dir = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), old = new THREE.Color();
+  return {
+    floor, stale: true,
+    /** The bag's pieces as one plain mesh. */
+    shape(parts) {
+      const pos = [], idx = [];
+      for (const { geometry: g } of parts) {
+        const p = g.getAttribute('position'), base = pos.length / 3; if (!p) continue;
+        for (let i = 0; i < p.count; i++) pos.push(p.getX(i), p.getY(i), p.getZ(i));
+        if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(base + g.index.getX(i)); else for (let i = 0; i < p.count; i++) idx.push(base + i);
+      }
+      cast.geometry.dispose(); cast.geometry = new THREE.BufferGeometry();
+      cast.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cast.geometry.setIndex(idx); this.stale = true;
+    },
+    draw(light) {
+      if (!this.stale) return; this.stale = false;
+      dir.copy(light).normalize(); a.set(0, 1, 0).cross(dir).normalize(); b.crossVectors(dir, a);
+      for (let i = 0; i < LAYERS; i++) {
+        const r = 0.17 * Math.sqrt((i + 0.5) / LAYERS), q = i * 2.39996, d = dir.clone().addScaledVector(a, r * Math.cos(q)).addScaledVector(b, r * Math.sin(q));
+        m.set(1, -d.x / d.y, 0, 0, 0, 0, 0, i * 0.0004, 0, -d.z / d.y, 1, 0, 0, 0, 0, 1); cast.setMatrixAt(i, m);
+      }
+      cast.instanceMatrix.needsUpdate = true;
+      const alpha = renderer.getClearAlpha(), auto = renderer.shadowMap.needsUpdate; renderer.getClearColor(old);
+      renderer.setRenderTarget(target); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(stage3, top);
+      renderer.setRenderTarget(null); renderer.setClearColor(old, alpha); renderer.shadowMap.needsUpdate = auto;
+    },
+  };
+})();
+const ground = groundShadow.floor;
 scene.add(ground);
 
 // Contact shadow: a soft dark footprint right under the bag, so it sits on the surface instead of floating.
@@ -633,6 +674,7 @@ const inkLayer = document.createElement('canvas');
 // Draw one side's items onto a panel whose top-left corner is (ox, oy) cm.
 // `paint` (optional) returns the flat colour to draw an item's shape in, or null to skip it: used for the gloss and metal maps.
 function drawSide(ctx, PX, ox, oy, items, paint = null) {
+  ctx.imageSmoothingQuality = 'high';   // small lettering keeps its thin strokes when it is scaled down
   for (const el of items) {
     const m = elementMask(el); if (!m) continue;
     const [w, h] = elementSize(el);
@@ -815,7 +857,10 @@ const outerMat = new THREE.MeshPhysicalMaterial({
 // three.js uses either a normal map or a bump map; apply the crease relief on top of the paper grain.
 outerMat.onBeforeCompile = sh => {
   sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>',
-    '#include <normal_fragment_maps>\n#if defined( USE_BUMPMAP ) && defined( USE_NORMALMAP_TANGENTSPACE )\n\tnormal = perturbNormalArb( - vViewPosition, normal, dHdxy_fwd(), faceDirection );\n#endif');
+    '#include <normal_fragment_maps>\n#if defined( USE_BUMPMAP ) && defined( USE_NORMALMAP_TANGENTSPACE )\n\tnormal = perturbNormalArb( - vViewPosition, normal, dHdxy_fwd(), faceDirection );\n#endif')
+    // hot foil mirrors the bright side of the studio: real gold and silver reflect far more than the ink colour they are drawn with
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n\tfloat foil = smoothstep( 0.4, 0.75, metalnessFactor );\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, min( diffuseColor.rgb * 1.7 + 0.02, vec3( 1.0 ) ), foil );')
+    .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n\tradiance *= 1.0 + 0.75 * foil;');
 };
 outerMat.customProgramCacheKey = () => 'bag-outer';
 // Inside: the bare paper, except for the top band where the printed outside is turned in.
@@ -874,6 +919,7 @@ function rebuild() {
   straps.forEach((s, i) => { s.geometry.dispose(); s.geometry = buildHandle(i === 0 ? 1 : -1); });
   patches.forEach((p, i) => { p.visible = !hd().through; p.geometry.dispose(); p.geometry = p.visible ? buildPatch(i === 0 ? 1 : -1) : new THREE.BufferGeometry(); });
   contact.scale.set(state.W * CM / 0.69 * 1.04, state.D * CM / 0.69 * 1.1, 1);
+  groundShadow.shape([outer, ...straps]);
   redrawAtlas();
 }
 
@@ -1006,6 +1052,7 @@ function applyLight() {
   scene.environmentRotation.y = a;
   key.position.set(Math.sin(a - Math.PI / 4) * 1.25, 1.0, Math.cos(a - Math.PI / 4) * 1.25);   // matches the key softbox
   backFill.position.set(Math.sin(a + Math.PI * 0.62) * 1.25, 0.7, Math.cos(a + Math.PI * 0.62) * 1.25);
+  groundShadow.stale = true;
   renderer.toneMappingExposure = +expo.value;
   $('o-envRot').textContent = envRot.value + '°';
   $('o-expo').textContent = (+expo.value).toFixed(2);
@@ -1107,7 +1154,7 @@ const buildSamples = () => [
   { id: 'butik', group: 'ideas', name: ['Butik · folje ari', 'Boutique · gold foil'], paper: 'art', size: 'M', colour: BLACK, finish: 'softtouch', handle: 'rope', handleColour: BLACK, ink: GOLD,
     front: atelier, back: atelier },
   { id: 'kafe', group: 'ideas', name: ['Furrë & kafe', 'Bakery & café'], paper: 'kraft-brown', size: 'M', handle: 'twisted', handleColour: BLACK, ink: '#d9a39c', motif: 'top', motifColour: '#d9a39c',
-    front: [one([lines('kafe', '& bukë'), lines('coffee', '& bread')], 'serif-700', 0.4, 0.62, BLACK), one(['E PJEKUR ÇDO MËNGJES', 'BAKED EVERY MORNING'], 'sans-500', 0.7, 0.56, BLACK, 0.22)],
+    front: [one([lines('kafe', '& bukë'), lines('coffee', '& bread')], 'serif-700', 0.3, 0.6, BLACK), one(['E PJEKUR ÇDO MËNGJES', 'BAKED EVERY MORNING'], 'sans-500', 0.72, 0.56, BLACK, 0.22)],
     back: [{ kind: 'qr', data: LINK, fx: 0.5, fy: 0.68, fw: 0.34, ink: BLACK }, one(['SKANO MENYNË', 'SCAN THE MENU'], 'sans-700', 0.88, 0.42, BLACK, 0.2)] },
   { id: 'vere', group: 'ideas', name: ['Verë & dhurata', 'Wine & gifts'], paper: 'art', size: 'M', colour: '#5b2333', finish: 'matte', handle: 'rope', handleColour: '#b8975a', ink: GOLD,
     front: kantina, back: kantina },
@@ -1428,7 +1475,7 @@ function render(force = false) {
     }
   }
   if (moved || dirty || force) {
-    if (dirty || force) renderer.shadowMap.needsUpdate = true;
+    if (dirty || force) { renderer.shadowMap.needsUpdate = true; groundShadow.draw(key.position); }
     composer.render(); dirty = false;
   }
 }

@@ -101,10 +101,6 @@ export default function Studio3D() {
       const artwork: ArtworkRef = { status: 'uploaded', name, size: Math.round(thumb.length * 0.75), thumb, note: design.spec, studio: true };
       const n = snapQty(qty, rules);
       addToCart({ productId: product.id, qty: n, options, installation: false, artwork });
-      toast.success(t('added'), {
-        description: `${l(product.name)} · ${qtyText(n, lang)} ${t('pieces')} · ${money(round2(unitPrice(product, options, n) * n), lang)} ${tc('exclVat')}`,
-        action: { label: t('viewCart'), onClick: () => setCartOpen(true) },
-      });
       setCartOpen(true);
     } finally {
       setAdding(false);

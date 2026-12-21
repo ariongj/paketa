@@ -3,43 +3,9 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { date } from '@/lib/format';
 import type { Lang } from '@/lib/types';
 
-/**
- * Chrome ships without Albanian Intl data, so `Intl.DateTimeFormat('sq')` silently falls back to English.
- * Albanian month/day names are spelled out here (CLDR forms) whenever the runtime cannot do it.
- */
-const SQ_NATIVE = (() => {
-  try {
-    return Intl.DateTimeFormat.supportedLocalesOf(['sq']).length > 0;
-  } catch {
-    return false;
-  }
-})();
-const SQ_MONTHS = ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
-const SQ_MONTHS_SHORT = ['jan', 'shk', 'mar', 'pri', 'maj', 'qer', 'korr', 'gush', 'sht', 'tet', 'nën', 'dhj'];
-const SQ_DAYS = ['e diel', 'e hënë', 'e martë', 'e mërkurë', 'e enjte', 'e premte', 'e shtunë'];
-const SQ_DAYS_SHORT = ['Die', 'Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht'];
-
 const pad = (n: number) => String(n).padStart(2, '0');
 
-function sqDate(d: Date, o: Intl.DateTimeFormatOptions) {
-  const dm: string[] = [];
-  if (o.day) dm.push(String(d.getDate()));
-  if (o.month) {
-    const m = d.getMonth();
-    dm.push(o.month === 'long' ? SQ_MONTHS[m] : o.month === 'short' || o.month === 'narrow' ? SQ_MONTHS_SHORT[m] : String(m + 1));
-  }
-  if (o.year) dm.push(String(d.getFullYear()));
-  const wd = o.weekday ? (o.weekday === 'long' ? SQ_DAYS[d.getDay()] : SQ_DAYS_SHORT[d.getDay()]) : '';
-  const time = o.hour || o.minute ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
-  return [[wd, dm.join(' ')].filter(Boolean).join(', '), time].filter(Boolean).join(', ');
-}
-
-/** `date()` with a real Albanian fallback. */
-export function fmtDate(d: Date | string, lang: Lang, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) {
-  const x = typeof d === 'string' ? new Date(d) : d;
-  if (lang === 'sq' && !SQ_NATIVE) return sqDate(x, opts);
-  return date(x, lang, opts);
-}
+export const fmtDate = (d: Date | string, lang: Lang, opts?: Intl.DateTimeFormatOptions) => date(d, lang, opts);
 
 export const fmtDay = (d: Date | string, lang: Lang) => fmtDate(d, lang, { day: 'numeric', month: 'short' });
 export const fmtDayYear = (d: Date | string, lang: Lang) => fmtDate(d, lang, { day: 'numeric', month: 'short', year: 'numeric' });

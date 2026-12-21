@@ -32,7 +32,7 @@ export function ThemedMain({ children }: { children: ReactNode }) {
   const { density } = useSiteTheme();
   const spacing = DENSITY_SPACING[density];
   return (
-    <main className="flex-1" style={spacing ? ({ '--spacing': spacing } as React.CSSProperties) : undefined}>
+    <main className="flex-1 overflow-x-clip" style={spacing ? ({ '--spacing': spacing } as React.CSSProperties) : undefined}>
       {children}
     </main>
   );

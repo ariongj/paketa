@@ -324,6 +324,14 @@ export const useDb = create<DbStore>()(
       updateSettings: (patch) =>
         set((s) => {
           const settings = { ...s.settings, ...patch };
+          // a renamed shop takes its search title, search text and legal name along
+          const was = s.settings.companyName.trim(), now = settings.companyName.trim();
+          if (was && now && was !== now) {
+            const word = new RegExp(`(?<![\\p{L}\\p{N}])${was.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'gu');
+            const follow = (v: string) => v.replace(word, () => now);
+            settings.legalName = follow(settings.legalName);
+            settings.seo = { ...settings.seo, title: follow(settings.seo.title), description: follow(settings.seo.description) };
+          }
           // the free-shipping threshold lives on the automatic shipping discount — keep both in sync
           let discounts = s.discounts;
           if (patch.freeShippingThreshold != null && patch.freeShippingThreshold !== s.settings.freeShippingThreshold) {

@@ -27,7 +27,7 @@ type Tab = 'all' | ReturnStatus;
 const TABS: Tab[] = ['all', ...RETURN_STATUSES];
 const DAY = 86400000;
 
-const timeOf = (iso: string, lang: Lang) => new Date(iso).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'sq-AL', { hour: '2-digit', minute: '2-digit' });
+const timeOf = (iso: string, lang: Lang) => date(iso, lang, { hour: '2-digit', minute: '2-digit' });
 const companyOf = (o: Order | undefined) => o?.customer.company?.trim() || (o ? customerName(o) : '');
 
 export default function Returns() {

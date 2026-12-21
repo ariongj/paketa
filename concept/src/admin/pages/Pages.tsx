@@ -15,7 +15,7 @@ import { defineDict, useDict, useL, useLang } from '@/i18n';
 import { adm } from '@/admin/i18n';
 import { useDb } from '@/store/db';
 import { useCan } from '@/store/hooks';
-import { date, timeAgo } from '@/lib/format';
+import { date, dateTime, timeAgo } from '@/lib/format';
 import { fold } from '@/lib/search';
 import { cn, uid } from '@/lib/utils';
 import { href } from '@/lib/paths';
@@ -279,7 +279,7 @@ export default function Pages() {
                         <span className="text-[13px] text-muted">{t('noMenus')}</span>
                       )}
                     </span>
-                    <span className="hidden text-[13px] text-muted md:block" title={new Date(p.updatedAt).toLocaleString()}>
+                    <span className="hidden text-[13px] text-muted md:block" title={dateTime(p.updatedAt, lang)}>
                       {timeAgo(p.updatedAt, lang)}
                     </span>
                     <span className="hidden justify-end md:flex" onClick={(e) => e.stopPropagation()}>

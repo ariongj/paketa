@@ -160,7 +160,7 @@ export const useUi = create<UiState>()(
         if (version >= UI_VERSION) return old as UiState;
         const codes = old.coupon ? [norm(old.coupon)] : [];
         return {
-          lang: old.lang ?? 'me',
+          lang: old.lang ?? 'sq',
           adminLang: 'sq',
           cart: Array.isArray(old.cart) ? old.cart : [],
           wishlist: Array.isArray(old.wishlist) ? old.wishlist : [],

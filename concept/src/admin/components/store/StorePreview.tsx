@@ -6,6 +6,7 @@ import type { Lang, Product } from '@/lib/types';
 import { lt } from '@/i18n';
 import { site } from '@/i18n/site';
 import { Accent, plain } from '@/components/ui/misc';
+import type { BrandLogo } from '@/brand';
 import { Logo, LogoMark } from '@/components/brand/Logo';
 import { useDb } from '@/store/db';
 import { usePlacements } from '@/store/hooks';
@@ -18,13 +19,16 @@ import { objectPos, type PlacementX } from './placements';
 /** Lowest quantity-tier price (what the storefront cards show as "nga €0,27 / copë"). */
 const fromPrice = (p: Product) => (p.tiers?.length ? Math.min(...p.tiers.map((x) => x.price)) : basePrice(p));
 
-export function ThemeLogo({ variant, dark }: { variant: LogoVariant; dark?: boolean }) {
-  if (variant === 'mark') return <LogoMark tone={dark ? 'light' : 'dark'} />;
-  if (variant === 'mono') return <Logo tone={dark ? 'mono-light' : 'mono-dark'} />;
-  return <Logo tone={dark ? 'light' : 'dark'} />;
+/** Name and logo as typed in the form, before they are saved */
+type Draft = { name: string; logo?: BrandLogo };
+
+export function ThemeLogo({ variant, dark, draft }: { variant: LogoVariant; dark?: boolean; draft?: Draft }) {
+  if (variant === 'mark') return <LogoMark tone={dark ? 'light' : 'dark'} draft={draft} />;
+  if (variant === 'mono') return <Logo tone={dark ? 'mono-light' : 'mono-dark'} draft={draft} />;
+  return <Logo tone={dark ? 'light' : 'dark'} draft={draft} />;
 }
 
-export function StorePreview({ brand, theme, lang, words }: { brand: string; theme: StoreTheme; lang: Lang; words: { eyebrow: string; text: string; cta: string; cta2: string; badge: string } }) {
+export function StorePreview({ brand, theme, lang, words, draft }: { draft?: Draft; brand: string; theme: StoreTheme; lang: Lang; words: { eyebrow: string; text: string; cta: string; cta2: string; badge: string } }) {
   const settings = useDb((s) => s.settings);
   const products = useDb((s) => s.products);
   const hero = usePlacements('home-hero')[0] as PlacementX | undefined;
@@ -50,7 +54,7 @@ export function StorePreview({ brand, theme, lang, words }: { brand: string; the
       {/* header */}
       <div className="flex items-center justify-between border-b border-line bg-white" style={{ padding: `${d.pad * 0.5}px ${d.pad * 0.8}px` }}>
         <span className="flex max-w-[45%] [&>svg]:h-full! [&>svg]:w-auto [&>svg]:max-w-full" style={{ height: logoH }}>
-          <ThemeLogo variant={theme.logo} />
+          <ThemeLogo variant={theme.logo} draft={draft} />
         </span>
         <div className="flex items-center gap-2.5 text-[10.5px] font-semibold text-ink-soft">
           <span>{nav.nav_products}</span>

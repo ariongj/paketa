@@ -254,9 +254,9 @@ export default function PostPage() {
 
         {/* Body */}
         <div className="container-x pb-20 pt-12 sm:pb-24 sm:pt-16">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,700px)_minmax(0,1fr)] lg:gap-12">
+          <div className="grid gap-10 lg:grid-cols-[48px_minmax(0,700px)_minmax(180px,1fr)] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,700px)_minmax(0,1fr)] xl:gap-12">
             <aside className="hidden lg:block">
-              <div className="sticky top-28 flex justify-end pr-4">
+              <div className="sticky top-28 flex justify-end xl:pr-4">
                 <ShareButtons title={title} variant="rail" />
               </div>
             </aside>
@@ -287,7 +287,7 @@ export default function PostPage() {
             </div>
 
             <aside className="hidden lg:block">
-              <div className="sticky top-28 space-y-8 pl-4">
+              <div className="sticky top-28 space-y-8 xl:pl-4">
                 {toc.length > 1 && <Toc items={toc} bodyRef={bodyRef} label={t('toc')} />}
                 <div className="rounded-xl bg-white p-4 ring-1 ring-line">
                   <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">{t('topic')}</div>
