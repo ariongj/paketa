@@ -625,9 +625,9 @@ export default function Markets() {
 function Channel({ icon: Icon, title, text, status, action }: { icon: typeof Store; title: string; text: string; status: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col gap-2 px-5 py-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <span className="flex items-center gap-2 text-[14px] font-semibold text-ink">
-          <Icon className="h-4 w-4 text-ink-soft" />
+          <Icon className="h-4 w-4 shrink-0 text-ink-soft" />
           {title}
         </span>
         {status}
