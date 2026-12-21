@@ -240,7 +240,7 @@ export default function Services() {
             <div className="relative mx-auto max-w-[440px]">
               <CropMarks tone="light" size={16} gap={10} />
               <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-ink-soft">
-                <Img src="/images/misc/production.webp" eager alt={l({ sq: 'Operator në makinën e printimit', en: 'Operator at the press' })} className="h-full w-full object-cover object-[50%_40%]" />
+                <Img src="/images/misc/production.webp" eager alt={l({ sq: 'Fletë të printuara me mostra ngjyrash', en: 'Printed sheets with colour samples' })} className="h-full w-full object-cover object-[50%_40%]" />
               </div>
               <div className="absolute -bottom-5 left-5 right-5 flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-ink shadow-[0_24px_50px_-24px_rgba(0,0,0,0.6)]">
                 <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">Prepress → Print → QC</span>

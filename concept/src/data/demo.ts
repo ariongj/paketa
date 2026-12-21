@@ -1,6 +1,7 @@
 // Realistic B2B demo activity — orders and inquiries, so the CMS looks alive.
 // Deterministic for a given seed and always relative to "now". Every order goes through the real
 // pricing + discount engine with its own date (net catalogue prices, VAT 18% added on top).
+import { BRAND } from '@/brand';
 import type {
   ArtworkRef, CartItem, Collection, Customer, Discount, Inquiry, Lang, Order, OrderEvent, OrderLine, OrderProof, OrderStatus,
   PaymentMethod, Product, RfqSpecs, Settings,
@@ -315,7 +316,7 @@ export function generateOrders(products: Product[], settings: Settings, discount
   const r = rng(seed);
   const T0 = now.getTime();
   const byId = new Map(products.map((p) => [p.id, p]));
-  const prefix = settings.orderPrefix || 'PW-';
+  const prefix = settings.orderPrefix || BRAND.orderPrefix;
   const archiveAt = T0 - LEGACY_PRODUCT.archivedDaysAgo * DAY;
 
   /* ---------- 1. when, and who ---------- */

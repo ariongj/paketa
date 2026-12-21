@@ -261,7 +261,7 @@ export default function About() {
             <div className="relative">
               <CropMarks tone="light" />
               <div className="aspect-[2/1] overflow-hidden rounded-2xl bg-ink-soft">
-                <Img src="/images/misc/range.webp" alt={t('teamEyebrow')} className="h-full w-full object-cover" />
+                <Img src="/images/misc/range.webp" alt={l({ sq: 'Kuti, qese, shishe dhe etiketa të printuara', en: 'Printed boxes, bags, bottles and labels' })} className="h-full w-full object-cover" />
               </div>
             </div>
           </Reveal>

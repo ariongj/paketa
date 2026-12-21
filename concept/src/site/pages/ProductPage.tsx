@@ -97,6 +97,7 @@ function ProductView({ product }: { product: Product }) {
       toast.error(t('needFile'));
       return;
     }
+    toast.dismiss();
     addToCart({ productId: product.id, qty: cfg.qty, options: cfg.options, installation: cfg.installation, artwork: cfg.artwork() });
     setCartOpen(true);
   };

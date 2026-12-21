@@ -185,6 +185,8 @@ def _(): group(mailer('mailer-top-red', 'mailer-inside-red', 'mailer-side-red', 
 def _(): group(gable('take-front', 'take-side', 'take-roof'), x=-8, rz=6); group(scoop(), x=7, y=-4); group(lidded('dessert-top', 'dessert-side', w=21, d=21, h=8.5, lid_h=8.3), x=20, y=8, rz=-12); studio(BG['butter'], size=90); camera((7, 0, 9.6), 172, 8, 15, shift=(-.17, 0))
 @scene('banner/shrink', 1200, 600)
 def _(): group(yogurt('yogurt-a'), x=-4.8, rz=8); group(yogurt('yogurt-b', '#d23517'), x=3.6, y=-1.6, rz=-6); group(yogurt('yogurt-a'), x=12, y=4, rz=20); studio(BG['rose'], size=66); camera((3.4, 0, 8.9), 108, 4, 10, shift=(-.2, 0))
+@scene('banner/festat', 1200, 600)
+def _(): group(BAGS['premium'](), x=15, y=17, rz=-7); group(gable('gable-gift', 'gable-plain', 'gable-plain', 18, 12, 11, 6.5), x=-3, y=-5, rz=8); group(wine(), x=33, y=-3, rz=-8); studio(BG['rose'], size=110, soft=34); camera((14, 0, 15.5), 212, 6, 12, shift=(-.2, 0))
 @scene('misc/production', 1080, 1920)
 def _():
     r = random.Random(6); m = paper('white', 'press-sheet', rough=.4, coat=.15); e = paper('white')

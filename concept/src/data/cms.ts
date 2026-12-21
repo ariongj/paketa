@@ -535,7 +535,7 @@ export function buildOffers(now: Date, discounts: Discount[], orders: Order[]): 
       collectionId: 'col-festat',
       productIds: [],
       badge: T('Festat −10%', 'Holidays −10%'),
-      image: '/images/banner/kuti-ushqimore.webp',
+      image: '/images/banner/festat.webp',
       landing: {
         title: T('Paketim që *dhurohet*', 'Packaging worth *gifting*'),
         text: T(
@@ -715,8 +715,8 @@ export function buildPlacements(): Placement[] {
       title: T('Paketim për festat *−10%*', 'Holiday packaging *−10%*'),
       subtitle: T('Kuti dhuratash, qese luksoze dhe etiketa vere — me kodin e festave.', 'Gift boxes, luxury bags and wine labels — with the holiday code.'),
       cta: { label: T('Shikoni koleksionin', 'See the collection'), href: '/koleksioni/festat' },
-      image: '/images/banner/kuti-ushqimore.webp',
-      alt: T('Kuti ëmbëlsirash e printuar', 'Printed pastry box'),
+      image: '/images/banner/festat.webp',
+      alt: T('Kuti dhurate, qese luksoze dhe shishe vere me etiketë', 'Gift box, luxury bag and labelled wine bottle'),
       overlay: 30,
       offerId: 'of-festat',
       order: 1,
@@ -732,7 +732,7 @@ export function buildPlacements(): Placement[] {
       subtitle: T('Zbritja llogaritet automatikisht në shportë — pa kod.', 'The discount is applied automatically in the cart — no code needed.'),
       cta: { label: T('Shikoni etiketat', 'Shop labels'), href: '/produktet/etiketa' },
       image: '/images/banner/etiketa.webp',
-      alt: T('Kavanoza reçeli me etiketa të printuara', 'Jam jars with printed labels'),
+      alt: T('Shishe, kavanoz dhe rrotull me etiketa të printuara', 'Bottles, a jar and a roll with printed labels'),
       overlay: 30,
       order: 2,
     },

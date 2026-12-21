@@ -113,13 +113,13 @@ export function HeroSection({ slides: own, autoplay: auto }: { slides: HeroSlide
 
           {/* Slide controls */}
           {count > 1 && (
-            <div className="mt-12 flex items-center gap-5 lg:mt-16">
+            <div className="mt-12 flex items-center gap-3.5 sm:gap-5 lg:mt-16">
               <span className="mono whitespace-nowrap text-[12px] tabular-nums text-white/50">
                 <span className="text-white">{String(cur + 1).padStart(2, '0')}</span> / {String(count).padStart(2, '0')}
               </span>
-              <div className="flex gap-1.5">
+              <div className="flex min-w-0 flex-1 gap-1.5 sm:flex-none">
                 {slides.map((sl, k) => (
-                  <button key={sl.id} onClick={() => go(k)} className="group relative h-6 w-12 sm:w-14" aria-label={h('slide', { n: k + 1 })} aria-current={k === cur || undefined}>
+                  <button key={sl.id} onClick={() => go(k)} className="group relative h-6 min-w-0 max-w-12 flex-1 sm:w-14 sm:max-w-none sm:flex-none" aria-label={h('slide', { n: k + 1 })} aria-current={k === cur || undefined}>
                     <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 overflow-hidden rounded-full bg-white/20 transition-colors group-hover:bg-white/35">
                       <span
                         className={cn('absolute inset-y-0 left-0 bg-white', k < cur || (k === cur && !autoplay) ? 'w-full' : 'w-0')}
@@ -130,7 +130,7 @@ export function HeroSection({ slides: own, autoplay: auto }: { slides: HeroSlide
                   </button>
                 ))}
               </div>
-              {show.controls && <div className="ml-auto flex gap-2 lg:ml-2">
+              {show.controls && <div className="ml-auto flex shrink-0 gap-2 lg:ml-2">
                 <button onClick={() => go(cur - 1)} className="grid h-10 w-10 place-items-center rounded-full border border-white/20 text-white/80 transition hover:border-white hover:bg-white hover:text-ink" aria-label={h('prev')}>
                   <ChevronLeft className="h-[18px] w-[18px]" />
                 </button>
