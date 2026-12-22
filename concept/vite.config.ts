@@ -50,6 +50,8 @@ export default defineConfig({
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         studio: fileURLToPath(new URL('./studio.html', import.meta.url)),
       },
+      // every icon would otherwise be a file of its own: about 90 tiny downloads before the first page shows
+      output: { codeSplitting: { groups: [{ name: 'icons', test: /node_modules[\\/]lucide-react/ }] } },
     },
   },
 });

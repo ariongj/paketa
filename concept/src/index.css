@@ -178,9 +178,10 @@
   from { transform: scale(1.12); }
   to { transform: scale(1); }
 }
+/* moved by the graphics card: a changing width would make the browser lay out the whole page on every frame */
 @keyframes heroprogress {
-  from { width: 0%; }
-  to { width: 100%; }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 /* ------------------------------------------------------------------ */

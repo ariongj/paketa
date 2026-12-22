@@ -368,22 +368,39 @@ export function createMaking(ctx) {
     if (board.visible && pose.board === 1) push(board.geometry.getAttribute('position'), board.matrixWorld, 1);
     return out;
   }
-  function fit(pts, az, el, spin, roomX = 1.08, roomY = 1.08) {
+  // The camera path in two halves. `outline`: how far the bag reaches at one moment, seen from one side; needs the bag folded
+  // into that pose, so it is done once per bag. `aim`: the distance that fits it into the free part of the picture; quick, so
+  // it can follow every change of size.
+  function outline(az, el, spin) {
     const a = az * RAD, e = el * RAD, dir = v3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)), right = v3(Math.cos(a), 0, -Math.sin(a)), up = v3(0, 0, 0).crossVectors(dir, right);
-    const tan = Math.tan(camera.fov / 2 * RAD), ty = tan * (1 - FRAME.t - FRAME.b), tx = tan * camera.aspect * (1 - FRAME.l - FRAME.r);
+    const pts = points(), n = pts.length * (spin ? 2 : 1), at = new Float32Array(n * 3); let k = 0;
+    for (const p of pts) if (spin) {
+      const r = Math.hypot(p.x, p.z), y = p.y * Math.cos(e);
+      at[k++] = r; at[k++] = y + r * 0.2; at[k++] = r; at[k++] = -r; at[k++] = y - r * 0.2; at[k++] = r;
+    } else { at[k++] = p.dot(right); at[k++] = p.dot(up); at[k++] = p.dot(dir); }
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    const list = pts.map(p => { const r = spin ? Math.hypot(p.x, p.z) : 0; return spin ? [[r, p.y * Math.cos(e) + r * 0.2, r], [-r, p.y * Math.cos(e) - r * 0.2, r]] : [[p.dot(right), p.dot(up), p.dot(dir)]]; }).flat();
-    for (const [x, y] of list) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; let d = 0;
-    for (const [x, y, z] of list) d = Math.max(d, z + Math.max(Math.abs(x - cx) / tx * roomX, Math.abs(y - cy) / ty * roomY));
-    return { az, el, d, at: spin ? v3(0, cy / Math.cos(e), 0) : right.multiplyScalar(cx).addScaledVector(up, cy) };
+    for (let i = 0; i < at.length; i += 3) { x0 = Math.min(x0, at[i]); x1 = Math.max(x1, at[i]); y0 = Math.min(y0, at[i + 1]); y1 = Math.max(y1, at[i + 1]); }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    return { az, el, pts: at, cx, cy, at: spin ? v3(0, cy / Math.cos(e), 0) : right.multiplyScalar(cx).addScaledVector(up, cy) };
+  }
+  function aim(o, roomX = 1.08, roomY = 1.08) {
+    const tan = Math.tan(camera.fov / 2 * RAD), ky = roomY / (tan * (1 - FRAME.t - FRAME.b)), kx = roomX / (tan * camera.aspect * (1 - FRAME.l - FRAME.r)), q = o.pts; let d = 0;
+    for (let i = 0; i < q.length; i += 3) d = Math.max(d, q[i + 2] + Math.max(Math.abs(q[i] - o.cx) * kx, Math.abs(q[i + 1] - o.cy) * ky));
+    return { az: o.az, el: o.el, d, at: o.at };
   }
   // with the labels on, the bag leaves room for them on both sides
   const rooms = () => { const w = stage.clientWidth * (1 - FRAME.l - FRAME.r); return labelsWide() ? [w / Math.max(w * 0.4, w - 430), 1.12] : [1.55, 1.12]; };
+  let outlines = null;
+  function* measure() {
+    const keep = { ...pose }, list = [];
+    try {
+      for (const [T, az, el] of SHOTS) { poseAt(T); apply(); list.push({ T, o: outline(az, el, T >= LAST) }); yield; }
+      outlines = list;
+    } finally { Object.assign(pose, keep); apply(); }
+  }
   function direct() {
-    const keep = { ...pose };
-    shots = SHOTS.map(([T, az, el]) => { poseAt(T); apply(); return { T, ...fit(points(), az, el, T >= LAST, ...(T > 5.1 && T < 6 ? rooms() : [])) }; });
-    Object.assign(pose, keep); apply();
+    if (!outlines) for (const _ of measure());
+    shots = outlines.map(({ T, o }) => ({ T, ...aim(o, ...(T > 5.1 && T < 6 ? rooms() : [])) }));
   }
   function shotAt(T) {
     let i = 0; while (i < shots.length - 2 && T > shots[i + 1].T) i++;
@@ -399,7 +416,7 @@ export function createMaking(ctx) {
   const box = document.createElement('div'); box.id = 'parts'; box.setAttribute('aria-hidden', 'true');
   box.innerHTML = '<svg></svg>'; stage.appendChild(box);
   const svg = box.firstChild, NS = 'http://www.w3.org/2000/svg';
-  let chips = [];
+  let chips = [], wasSmall = false;
   const labelsWide = () => stage.clientWidth * (1 - FRAME.l - FRAME.r) > 620;
   function label() {
     const t = TXT[ctx.lang()], P = ctx.name, h = hd(), art = state.paper === 'art', foil = ctx.hasFoil();
@@ -423,10 +440,11 @@ export function createMaking(ctx) {
   function pin() {
     const k = ease(pose.apart, 0.72, 1); box.style.opacity = k; box.style.visibility = k > 0.01 ? 'visible' : 'hidden'; if (k <= 0.01) return;
     const w = stage.clientWidth, h = stage.clientHeight, x0 = FRAME.l * w, x1 = (1 - FRAME.r) * w, y0 = FRAME.t * h, y1 = (1 - FRAME.b) * h, wide = labelsWide();
-    box.classList.toggle('small', !wide); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    if (box.classList.toggle('small', !wide) !== wasSmall) { wasSmall = !wide; for (const c of chips) c.w = 0; }
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     for (const c of chips) {
       const [x, y, z, m] = c.at(); tmp.set(x * CM, y * CM, z * CM).applyMatrix4(m.matrixWorld).project(camera);
-      c.x = (tmp.x + 1) / 2 * w; c.y = (1 - tmp.y) / 2 * h; c.w = c.c.offsetWidth; c.h = c.c.offsetHeight;
+      c.x = (tmp.x + 1) / 2 * w; c.y = (1 - tmp.y) / 2 * h; if (!c.w) { c.w = c.c.offsetWidth; c.h = c.c.offsetHeight; }   // asking for sizes makes the browser lay out the page: once is enough
     }
     // three on each side, in the order they come from top to bottom, never on top of each other
     const byX = [...chips].sort((a, b) => a.x - b.x), half = Math.floor(byX.length / 2);
@@ -479,7 +497,9 @@ export function createMaking(ctx) {
   const api = {
     get on() { return on; }, get T() { return T; }, get mode() { return mode; }, get closed() { return mode === 'parts' && wantX === 0 && this.x === 0; }, pose,
     /** The bag, its size or its handle changed. */
-    rebuild() { if (!on) return; net(); dress(); apply(); label(); dirtyShots = true; },
+    rebuild() { if (!on) return; net(); dress(); apply(); label(); outlines = null; dirtyShots = true; },
+    /** Works out the camera path ahead of time, one moment per step. */
+    *prepare() { if (on && mode === 'story' && !outlines) yield* measure(); },
     paint() { if (on) { paint(); } }, look() { if (on) { look(); knots.forEach((k, i) => k.children.forEach(m => { m.material = straps[i].material; })); } },
     relabel() { if (on) label(); },
     enter(as) { on = true; mode = as; root.visible = true; if (as === 'parts') { Object.assign(pose, { press: 1, wide: 0, ink: 0, film: 0, marks: 0, marksOn: 0, top: 1, wrap: 1, base: 1, board: 1, strap: 1, apart: 0, tilt: 0, hover: 0 }); wantX = 1; this.x = 0; } else poseAt(T); },
@@ -490,14 +510,15 @@ export function createMaking(ctx) {
       bag.rotation.x = 0; bag.position.y = 0.0004; ctx.contact.material.opacity = 0.85; straps.forEach(s => { s.visible = true; });
     },
     /** Free part of the frame (fractions from each side). */
-    frame(f) { Object.assign(FRAME, f); dirtyShots = true; },
+    /** The part of the picture to stay inside; false when it is the same as before. */
+    frame(f) { if (Object.keys(f).every(k => Math.abs(f[k] - FRAME[k]) < 1e-3)) return false; Object.assign(FRAME, f); dirtyShots = true; return true; },
     offset(w, h) { return [-(FRAME.l - FRAME.r) / 2 * w, -(FRAME.t - FRAME.b) / 2 * h]; },
     /** Where the story should be, 0–7; `now` skips the glide. */
     seek(t, now) { wantT = clamp(t, 0, 7); if (now) T = wantT + 1e-6; if (now || Math.abs(wantT - T) > 1e-4) held = false; dirtyShots = dirtyShots || !shots.length; if (now) { poseAt(T); this.fresh = true; } },
     parts(open) { wantX = open ? 1 : 0; }, get goal() { return wantX; },
     hold() { held = true; },
-    resized() { dirtyShots = true; },
-    view() { const x = pose.apart; pose.apart = 1; pose.hover = 3; apply(); const s = fit(points(), -42, 13, false, ...rooms()); pose.apart = x; pose.hover = 3 * x; apply(); return s; },
+    resized() { dirtyShots = true; for (const c of chips) c.w = 0; },
+    view() { const x = pose.apart; pose.apart = 1; pose.hover = 3; apply(); const s = aim(outline(-42, 13, false), ...rooms()); pose.apart = x; pose.hover = 3 * x; apply(); return s; },
     /** Moves on by dt seconds; true while something on screen changes. */
     step(dt) {
       if (!on) return false;
@@ -511,18 +532,25 @@ export function createMaking(ctx) {
       const was = T; T += (wantT - T) * (1 - Math.exp(-dt / 0.14)); if (Math.abs(wantT - T) < 4e-4) T = wantT;
       if (T !== was || this.fresh || changed) { this.fresh = false; poseAt(T); apply(); changed = true; }
       if (T < LAST && !held) {   // the story holds the camera until the bag is finished
-        const s = shotAt(T), was2 = this.cam; if (was2) { const turn = ((s.az - was2.az) % 360 + 540) % 360 - 180, k = 1 - Math.exp(-dt / 0.12); s.az = was2.az + turn * k; s.el = mix(was2.el, s.el, k); s.d = mix(was2.d, s.d, k); s.at.lerpVectors(was2.at, s.at, k); if (Math.abs(turn) > 0.02 || Math.abs(was2.d - s.d) > 1e-4 || was2.at.distanceTo(s.at) > 1e-4) changed = true; }
+        const s = shotAt(T), c = this.cam; this.gliding = false;
+        if (c) {   // it follows a little behind, and stops for good once the rest cannot be seen
+          const turn = ((s.az - c.az) % 360 + 540) % 360 - 180, k = 1 - Math.exp(-dt / 0.12);
+          if (Math.abs(turn) > 0.06 || Math.abs(s.el - c.el) > 0.06 || Math.abs(s.d - c.d) > 1e-3 || s.at.distanceTo(c.at) > 6e-4) {
+            this.gliding = true; s.az = c.az + turn * k; s.el = mix(c.el, s.el, k); s.d = mix(c.d, s.d, k); s.at.lerpVectors(c.at, s.at, k);
+          }
+        }
         this.cam = s; shoot(s);
       } else {   // the visitor (or the slow turn) moves it: remember where it is, so the story can pick it up from there
+        this.gliding = false;
         const d = camera.position.clone().sub(controls.target), l = d.length();
         this.cam = { az: Math.atan2(d.x, d.z) / RAD, el: Math.asin(d.y / l) / RAD, d: l, at: controls.target.clone() };
         if (T >= LAST && !held) { const s = shots[shots.length - 1], k = 1 - Math.exp(-dt / 0.3); if (Math.abs(s.d - l) > 1e-3 || s.at.distanceTo(controls.target) > 1e-3) { controls.target.lerp(s.at, k); camera.position.copy(controls.target).add(d.multiplyScalar(mix(l, s.d, k) / l)); changed = true; } }
       }
-      return changed;
+      return changed || this.gliding;
     },
     /** After the camera has moved: the labels follow. */
     pin() { if (on) pin(); }, free: () => mode === 'parts' || T >= LAST,
-    x: 0, cam: null, fresh: false,
+    x: 0, cam: null, fresh: false, gliding: false,
   };
   return api;
 }

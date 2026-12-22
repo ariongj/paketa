@@ -363,12 +363,14 @@ export function Header({ transparentTop = false }: { transparentTop?: boolean })
   const [mobileOpen, setMobileOpen] = useState(false);
   const nav = useMainNav();
   const { row, fits } = useMenuFits();
+  const edge = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 24);
-    fn();
-    window.addEventListener('scroll', fn, { passive: true });
-    return () => window.removeEventListener('scroll', fn);
+    // the browser says when the first 24 pixels have left the screen: nothing to work out on every scroll step
+    if (!edge.current) return;
+    const io = new IntersectionObserver(([e]) => setScrolled(!e.isIntersecting));
+    io.observe(edge.current);
+    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -394,10 +396,11 @@ export function Header({ transparentTop = false }: { transparentTop?: boolean })
   return (
     <>
       <AnnouncementBar />
+      <span ref={edge} className="pointer-events-none absolute left-0 top-0 h-6 w-px" aria-hidden />
       <header
         className={cn(
           'sticky top-0 z-40 transition-[background,box-shadow,border-color,color] duration-300',
-          solid ? 'border-b border-line bg-white/95 shadow-[0_1px_0_rgb(18_16_20/0.02)] backdrop-blur-xl' : 'border-b border-white/10 bg-transparent',
+          solid ? 'border-b border-line bg-white/[0.98] shadow-[0_1px_0_rgb(18_16_20/0.02)]' : 'border-b border-white/10 bg-transparent',
           transparentTop && '-mb-[72px]',
         )}
         onMouseLeave={() => setOpen(null)}

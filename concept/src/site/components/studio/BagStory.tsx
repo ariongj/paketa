@@ -95,7 +95,18 @@ export function BagStory() {
   useEffect(() => {
     const el = stage.current;
     if (!el || !webgl) return;
-    const idle = savesData() ? 0 : window.setTimeout(() => setLive(true), 2500);
+    // not in the middle of a scroll: starting the 3D takes a moment
+    let idle = 0;
+    let scrolled = 0;
+    const onScroll = () => {
+      scrolled = performance.now();
+    };
+    const start = () => {
+      if (performance.now() - scrolled < 300) idle = window.setTimeout(start, 200);
+      else setLive(true);
+    };
+    if (!savesData()) idle = window.setTimeout(start, 2500);
+    window.addEventListener('scroll', onScroll, { passive: true });
     const near = new IntersectionObserver(([e]) => e.isIntersecting && setLive(true), { rootMargin: '50% 0px' });
     const seen = new IntersectionObserver(([e]) => {
       visible.current = e.isIntersecting;
@@ -105,6 +116,7 @@ export function BagStory() {
     seen.observe(el);
     return () => {
       window.clearTimeout(idle);
+      window.removeEventListener('scroll', onScroll);
       near.disconnect();
       seen.disconnect();
     };
@@ -152,8 +164,12 @@ export function BagStory() {
         follow();
       });
     };
+    // a phone also reports a new size when its address bar slides away: only a real change of the stage counts
+    let size = '';
     const onResize = () => {
-      layout();
+      const now = `${window.innerWidth}|${stage.current?.offsetWidth}|${stage.current?.offsetHeight}`;
+      if (now !== size) layout();
+      size = now;
       follow();
     };
     follow();
@@ -308,7 +324,7 @@ export function BagStory() {
         {model}
         <div className="pointer-events-none absolute inset-0">
           <div className="container-x flex h-full flex-col justify-end pb-4 sm:pb-6 lg:justify-center lg:pb-0">
-            <div ref={caption} className="w-full rounded-[22px] bg-white/85 p-4 ring-1 ring-line backdrop-blur-sm sm:p-6 lg:w-[420px] lg:bg-transparent lg:p-0 lg:ring-0 lg:backdrop-blur-none">
+            <div ref={caption} className="w-full rounded-[22px] bg-white/95 p-4 ring-1 ring-line sm:p-6 lg:w-[420px] lg:bg-transparent lg:p-0 lg:ring-0">
               <div className="flex items-center justify-between gap-3">
                 {eyebrow}
                 <button

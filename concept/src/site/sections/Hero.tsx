@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { HeroSlide } from '@/lib/types';
@@ -28,6 +28,12 @@ const H = defineDict({
   },
 });
 
+/** A round glow that fades out the way a blurred circle does. */
+const glow = (color: string, strength: number) => {
+  const at = (share: number, stop: number) => `color-mix(in srgb, ${color} ${(strength * share * 100).toFixed(1)}%, transparent) ${stop}%`;
+  return `radial-gradient(closest-side, ${[at(1, 0), at(0.95, 20), at(0.78, 35), at(0.5, 51), at(0.24, 67), at(0.08, 82), at(0, 100)].join(', ')})`;
+};
+
 /**
  * Dark hero: headline on the left, the slide's product photo as a "press sheet" on the right (crop marks,
  * colour bar), with the other slides stacked behind it. Images stay at their native square size — no
@@ -44,7 +50,16 @@ export function HeroSection({ slides: own, autoplay: auto }: { slides: HeroSlide
   const DURATION = show.interval * 1000;
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  // off screen nothing moves: no slides changing, no running text
+  const [away, setAway] = useState(false);
+  const section = useRef<HTMLElement>(null);
   const count = slides.length;
+  useEffect(() => {
+    if (!section.current) return;
+    const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting));
+    io.observe(section.current);
+    return () => io.disconnect();
+  }, [count]);
   const go = useCallback((n: number) => setI(((n % count) + count) % count), [count]);
 
   useEffect(() => {
@@ -60,14 +75,16 @@ export function HeroSection({ slides: own, autoplay: auto }: { slides: HeroSlide
 
   return (
     <section
+      ref={section}
       className="relative isolate overflow-hidden bg-ink text-white"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carousel"
     >
       <DielineTexture id="shop-hero-dieline" />
-      <div className="pointer-events-none absolute -right-48 top-24 -z-10 h-[640px] w-[640px] rounded-full bg-brand-600/30 blur-[150px]" />
-      <div className="pointer-events-none absolute -left-40 bottom-0 -z-10 h-[420px] w-[420px] rounded-full bg-brand-900/40 blur-[120px]" />
+      {/* soft glows, painted as gradients: blurring shapes this large is slow on phones */}
+      <div className="pointer-events-none absolute -right-[492px] -top-[204px] -z-10 h-[1240px] w-[1240px]" style={{ background: glow('var(--color-brand-600)', 0.29) }} />
+      <div className="pointer-events-none absolute -bottom-[240px] -left-[400px] -z-10 h-[900px] w-[900px]" style={{ background: glow('var(--color-brand-900)', 0.36) }} />
 
       <div className="container-x relative grid items-center gap-14 pb-14 pt-[112px] sm:pt-[128px] lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pb-20 lg:pt-[140px] xl:gap-20">
         {/* Copy */}
@@ -122,8 +139,8 @@ export function HeroSection({ slides: own, autoplay: auto }: { slides: HeroSlide
                   <button key={sl.id} onClick={() => go(k)} className="group relative h-6 min-w-0 max-w-12 flex-1 sm:w-14 sm:max-w-none sm:flex-none" aria-label={h('slide', { n: k + 1 })} aria-current={k === cur || undefined}>
                     <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 overflow-hidden rounded-full bg-white/20 transition-colors group-hover:bg-white/35">
                       <span
-                        className={cn('absolute inset-y-0 left-0 bg-white', k < cur || (k === cur && !autoplay) ? 'w-full' : 'w-0')}
-                        style={k === cur && autoplay ? { animation: `heroprogress ${DURATION}ms linear forwards`, animationPlayState: paused ? 'paused' : 'running' } : undefined}
+                        className={cn('absolute inset-0 origin-left bg-white', k <= cur ? 'scale-x-100' : 'scale-x-0')}
+                        style={k === cur && autoplay ? { animation: `heroprogress ${DURATION}ms linear forwards`, animationPlayState: paused || away ? 'paused' : 'running' } : undefined}
                         onAnimationEnd={k === cur && autoplay ? () => go(cur + 1) : undefined}
                       />
                     </span>
@@ -194,7 +211,7 @@ export function HeroSection({ slides: own, autoplay: auto }: { slides: HeroSlide
       {/* Technology ticker */}
       <div className="relative border-t border-white/10">
         <div className="mask-fade-x overflow-hidden py-4">
-          <div className="flex w-max animate-marquee gap-10 pr-10 motion-reduce:animate-none">
+          <div className="flex w-max animate-marquee gap-10 pr-10 motion-reduce:animate-none" style={{ animationPlayState: away ? 'paused' : 'running' }}>
             {[0, 1].map((rep) => (
               <div key={rep} className="flex shrink-0 items-center gap-10" aria-hidden={rep === 1}>
                 {ticker.map((w) => (

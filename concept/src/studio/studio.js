@@ -194,10 +194,18 @@ const handleDrop = () => hd().through ? Math.min(16, Math.max(8.5, state.H * 0.3
 const stage = document.getElementById('stage');
 let dirty = true;   // frames are drawn only when something changed
 // The scene is drawn into the composer's own anti-aliased buffer, so the canvas itself needs neither MSAA nor a preserved buffer.
-// Inside a page the studio shares that page's thread: it starts in small steps, and lets the page draw a frame between them.
-const breathe = () => !embed ? null : new Promise(done => { const late = setTimeout(done, 80); requestAnimationFrame(() => { clearTimeout(late); setTimeout(done); }); });
+// Inside a page the studio shares that page's thread: it starts in small steps, lets the page draw a frame between them, and
+// waits (up to a few seconds in all) while the visitor is scrolling.
+let lastScroll = -1e4, patience = 3000;
+const quiet = new AbortController();   // the page keeps no hold on the studio once it runs, or when it goes away
+addEventListener('pagehide', () => quiet.abort());
+if (embed) try { window.parent.addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true, signal: quiet.signal }); } catch { /* embedded by another site */ }
+const breathe = () => !embed ? null : new Promise(done => {
+  const go = () => { if (patience > 0 && performance.now() - lastScroll < 140) { patience -= 50; setTimeout(go, 50); } else setTimeout(done); };
+  const late = setTimeout(go, 80); requestAnimationFrame(() => { clearTimeout(late); go(); });
+});
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-const BASE_PR = Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 2);
+const BASE_PR = Math.min(devicePixelRatio, 2);   // the sharpest it ever draws; see `comfort` for how much of that it uses while moving
 renderer.setPixelRatio(BASE_PR);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;   // keeps saturated brand colours on hue
@@ -1501,6 +1509,7 @@ function applyLang() {
 
 // ---------------- save image ----------------
 $('shot').onclick = async () => {
+  if (!sharp && canSharpen()) { sharp = true; resize(); }
   render(true);
   const blob = await new Promise(r => renderer.domElement.toBlob(r, 'image/png'));
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `qese-${state.size}-${side}.png`; a.click();
@@ -1542,27 +1551,51 @@ gtao.renderOverride = (r, overrideMaterial, target, clearColor, clearAlpha) => {
 composer.addPass(gtao);
 composer.addPass(new OutputPass());
 
-// Crease shading is soft by nature, so it is computed at half resolution: the same look for about a quarter of the cost.
-let aoScale = 0.5;
+// How many pixels to draw. While something moves: as many as this device draws comfortably within one refresh of the screen
+// (`comfort`, measured once in warmUp). As soon as the picture rests: all of them. Crease shading is soft by nature, so it is
+// computed at half resolution, and at the same size in both cases: the same look for about a quarter of the cost.
+const LEVELS = [{ share: 1, ao: 0.5 }, { share: 0.6, ao: 0.35 }, { share: 0.4, ao: 0 }];
+let quality = 0, comfort = Infinity, sharp = false, sized = '', canvased = '';
+const movingPr = area => Math.min(BASE_PR, Math.max(Math.min(1, BASE_PR) * 0.75, Math.sqrt(comfort * LEVELS[quality].share / area)));
+const restingPr = area => Math.max(movingPr(area), Math.min(BASE_PR, Math.sqrt(6e6 / area)));
+const stageArea = () => Math.max(1, stage.clientWidth * stage.clientHeight);
+const canSharpen = () => { const a = stageArea(); return restingPr(a) > movingPr(a) * 1.12; };
 function resize() {
-  const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight), pr = renderer.getPixelRatio();
-  renderer.setSize(w, h, false); camera.aspect = w / h;
+  const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight), still = movingPr(w * h), pr = Math.round(w * (sharp ? restingPr(w * h) : still)) / w, ao = LEVELS[quality].ao;
+  camera.aspect = w / h;
   if (making.on && !story) {   // the labels stay clear of the buttons above and below
     const low = w < 700; making.frame(low ? { l: 0, r: 0, t: 46 / h, b: 8 / h } : { l: 0, r: 0, t: 54 / h, b: 48 / h });
   }
   if (making.on) camera.setViewOffset(w, h, ...making.offset(w, h), w, h);
-  else if (embed) camera.setViewOffset(w, h, 0, 24, w, h);
-  else camera.clearViewOffset();   // a little higher in the frame: the homepage puts its example buttons below
-  camera.updateProjectionMatrix(); making.resized();
-  composer.setPixelRatio(pr); composer.setSize(w, h);
-  if (aoScale > 0) gtao.setSize(Math.max(1, Math.round(w * pr * aoScale)), Math.max(1, Math.round(h * pr * aoScale)));
+  else if (embed) camera.setViewOffset(w, h, 0, 24, w, h);   // a little higher in the frame: the homepage puts its example buttons below
+  else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+  const box = `${w}|${h}`, now = `${box}|${pr}|${ao}`;
+  if (!sized.startsWith(box + '|')) making.resized();
+  if (now !== sized) {   // new buffers only when their size really changes
+    sized = now;
+    // The canvas itself keeps its full size; only what is drawn into it gets lighter. Resizing a canvas costs a frame.
+    const full = Math.round(w * restingPr(w * h)) / w, canvas = `${box}|${full}`;
+    if (canvas !== canvased) { canvased = canvas; renderer.setDrawingBufferSize(w, h, full); }
+    for (const rt of [composer.renderTarget1, composer.renderTarget2]) { const n = pr >= 1.75 && w * h * pr * pr > 1.5e6 ? 2 : 4; if (rt.samples !== n) { rt.samples = n; rt.dispose(); } }
+    composer.setPixelRatio(1); composer.setSize(Math.round(w * pr), Math.round(h * pr));
+    gtao.enabled = ao > 0; if (ao > 0) gtao.setSize(Math.max(1, Math.round(w * still * ao)), Math.max(1, Math.round(h * still * ao)));
+  }
   dirty = true;
 }
-// Keep it smooth: if frames run slow while the bag is moving, step the quality down once or twice (resolution first, then the extra shading).
-const QUALITY = [{ pr: BASE_PR, ao: 0.5 }, { pr: Math.min(BASE_PR, 1.4), ao: 0.35 }, { pr: Math.min(BASE_PR, 1.15), ao: 0 }];
-let quality = 0, slowFrames = 0, lastMove = 0;
-function setQuality(q) {
-  quality = q; renderer.setPixelRatio(QUALITY[q].pr); aoScale = QUALITY[q].ao; gtao.enabled = aoScale > 0; resize();
+function setQuality(q) { quality = q; resize(); }
+// If frames still come late while the bag moves, draw less. If that does not help, the drawing is not the cause (a phone that
+// saves its battery is held at 30 frames a second, for example): go back and leave it.
+let late = { n: 0, sum: 0, was: 0, done: navigator.webdriver }, lastMove = 0;
+function watchPace(now) {
+  const dt = now - lastMove; lastMove = now;
+  if (late.done || dt > 1500 || ++late.n < 1) return;
+  late.sum += Math.min(dt, 120);
+  if (late.n < 20) return;
+  const pace = late.sum / late.n; late.n = -4; late.sum = 0;
+  if (late.was && pace > late.was * 0.88) { late.done = true; setQuality(quality - 1); }
+  else if (pace > 23 && quality < LEVELS.length - 1) { late.was = pace; setQuality(quality + 1); }
+  else late.was = 0;
 }
 new ResizeObserver(resize).observe(stage); resize();
 
@@ -1571,12 +1604,7 @@ new ResizeObserver(resize).observe(stage); resize();
 let warm = false;
 async function warmUp() {
   const soon = p => Promise.race([p, new Promise(done => setTimeout(done, 6000))]).catch(() => {});
-  // Wait until the graphics card has done what it was given, so work never piles up in front of the page.
-  const gl = renderer.getContext(), settle = async () => {
-    const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
-    for (let i = 0; i < 80; i++) { await breathe(); if (gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED) break; }
-    gl.deleteSync(f);
-  };
+  if (!navigator.webdriver) { comfort = 1.2e6; resize(); }   // start small; the real figure follows below
   const build = (what, into) => { const t0 = renderer.getRenderTarget(); renderer.setRenderTarget(into); const p = renderer.compileAsync(what, camera); renderer.setRenderTarget(t0); return soon(p); };
   paintLater = false; for (const _ of paintAtlas()) await breathe();
   const plain = [outer, inner], own = plain.map(m => m.material), quads = new THREE.Scene(), quad = new THREE.PlaneGeometry(2, 2);
@@ -1586,23 +1614,50 @@ async function warmUp() {
     for (const m of [gtao.normalMaterial, gtao.gtaoMaterial, gtao.pdMaterial]) quads.add(new THREE.Mesh(quad, m));
     await build(quads, gtao.gtaoRenderTarget); quad.dispose();
   }
-  const textures = new Set();
-  scene.traverse(o => { for (const m of [o.material].flat()) if (m) for (const v of Object.values(m)) if (v?.isTexture && !v.isRenderTargetTexture && v.image) textures.add(v); });
-  for (const tx of textures) { await breathe(); renderer.initTexture(tx); }
+  await upload();
   // a first drawing nobody sees: shadows, then the bag, then the whole picture
   const t0 = renderer.getRenderTarget(); await settle();
   renderer.shadowMap.needsUpdate = true; groundShadow.draw(key.position); await settle();
-  if (making.on) making.step(0);
+  if (making.on) { for (const _ of making.prepare()) await breathe(); making.step(0); }
   renderer.setRenderTarget(composer.readBuffer); renderer.render(scene, camera); renderer.setRenderTarget(t0); await settle();
   composer.render(); await settle();
+  await measureSpeed();
+  quiet.abort();
   warm = dirty = true;
 }
+/** Waits until the graphics card has done what it was given, so work never piles up in front of the page. */
+async function settle(pause = breathe, patient = 4000) {
+  const gl = renderer.getContext(), f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); let ok = false;
+  const end = performance.now() + patient; do { await pause(); ok = gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED; } while (!ok && performance.now() < end);
+  gl.deleteSync(f); return ok;
+}
+/** How long does this device need for a picture? A few drawings of the same picture tell (not in automated tests). */
+async function measureSpeed() {
+  if (navigator.webdriver) return;
+  const soonest = () => new Promise(done => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); done(); }; c.port2.postMessage(0); });
+  let best = Infinity, tries = 0;
+  for (; tries < 4 && best > 2; tries++) {
+    await breathe(); const t = performance.now(); composer.render(); composer.render();
+    if (await settle(soonest, 600)) best = Math.min(best, (performance.now() - t) / 2);
+    if (performance.now() - t > 200) break;   // slow enough to know
+  }
+  setSpeed(best / (composer.renderTarget1.width * composer.renderTarget1.height));   // no answer in time counts as slow
+}
+/** `ms` per pixel, as measured. Half of a 60 Hz frame goes to the picture, the rest is for shadows, movement and the page. */
+function setSpeed(ms) { comfort = Math.min(6e6, Math.max(0.35e6, 8 / ms || 0)); sharp = false; resize(); }
+/** Sends what has changed to the graphics card, one texture at a time. */
+async function upload() {
+  const textures = new Set();
+  scene.traverse(o => { for (const m of [o.material].flat()) if (m) for (const v of Object.values(m)) if (v?.isTexture && !v.isRenderTargetTexture && v.image) textures.add(v); });
+  for (const tx of textures) { await breathe(); renderer.initTexture(tx); }
+}
+let wasMoving = false, swapping = 0;
 let turned = false;   // zooming and dragging move the camera inside their own events, before the next frame asks
 controls.addEventListener('change', () => { turned = true; });
 let active = true, lastTick = 0;   // the homepage pauses the embedded bag while it is off screen
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function render(force = false) {
-  if (!(active && warm) && !force) return;
+  if (!(active && warm && !swapping) && !force) return;
   let moved = false;
   if (making.on) {
     const now = performance.now(), dt = Math.min(0.1, (now - lastTick) / 1000); lastTick = now;
@@ -1620,12 +1675,11 @@ function render(force = false) {
     if (k === 1) tween = null;
   }
   moved = controls.update() || turned || moved; turned = false;
-  if (moved && !force && !navigator.webdriver) {
-    const now = performance.now(), dt = now - lastMove; lastMove = now;
-    if (dt < 250) {   // consecutive moving frames: slower than 25 a second counts against the current quality (a phone saving battery is held at 30)
-      slowFrames = dt > 40 ? slowFrames + 1 : Math.max(0, slowFrames - 0.5);
-      if (slowFrames > 20 && quality < QUALITY.length - 1) { slowFrames = 0; setQuality(quality + 1); }
-    }
+  if (!force) {
+    const now = performance.now();
+    if (moved) { if (wasMoving) watchPace(now); else lastMove = now; if (sharp && canSharpen()) { sharp = false; resize(); } }
+    else if (!sharp && now - lastMove > 260 && canSharpen()) { sharp = true; resize(); }
+    wasMoving = moved;
   }
   if (moved || dirty || force) {
     if (dirty || force) { renderer.shadowMap.needsUpdate = true; groundShadow.draw(key.position); }
@@ -1737,7 +1791,19 @@ async function restore() {
     return true;
   } catch { return false; }
 }
-const showSample = id => { const i = SAMPLES.findIndex(smp => smp.id === id); if (i >= 0) loadSample(i); };
+const showSample = async id => {
+  const i = SAMPLES.findIndex(smp => smp.id === id); if (i < 0) return;
+  if (!embed || !warm) return loadSample(i);
+  // inside a page: the bag on show stays until the next one is ready, so the page never waits for it
+  const turn = ++swaps; swapping = turn;
+  try {
+    paintLater = true; try { loadSample(i); } finally { paintLater = false; }
+    for (const _ of paintAtlas()) { await breathe(); if (turn !== swaps) return; }
+    for (const _ of making.prepare()) { await breathe(); if (turn !== swaps) return; }
+    await upload();
+  } finally { if (turn === swaps) { swapping = 0; dirty = true; } }   // whatever happens, the bag moves again
+};
+let swaps = 0;
 // The shop's name, colour or logo was changed in the CMS (another tab, or the page around this one).
 async function refreshShop() {
   const next = readShop(); if (JSON.stringify(next) === JSON.stringify(shop)) return;
@@ -1752,7 +1818,7 @@ const setActive = on => { active = !!on; if (active) dirty = true; };
 // The homepage's story of how a bag is made: `t` runs from 0 (a printed sheet) to 7 (the finished bag); `frame` is the
 // part of the picture the page keeps free for the bag, as fractions from each side.
 const setStory = (t, now = false) => { if (story) making.seek(t, now); };
-const setFrame = frame => { making.frame(frame); resize(); };
+const setFrame = frame => { if (making.frame(frame)) resize(); };
 window.bagStudio = { getConfig, snapshot, setLang, loadSample: showSample, setActive, refreshShop, setStory, setFrame };
 
 // ---------------- start ----------------
@@ -1792,11 +1858,11 @@ Promise.all([fontsReady(), loadShopArt()]).then(async () => {
     if (matchMedia('(pointer: coarse)').matches) { controls.enabled = false; renderer.domElement.style.touchAction = 'auto'; }
     if (story) controls.autoRotateSpeed = 1.1; else if (!calm) setSpin(true);
   }
-  if (embed) await warmUp(); else warm = true;
+  if (embed) await warmUp(); else { warm = true; setTimeout(measureSpeed, 900); }
   window.__ready = true;
   if (!embed) record();
   $('boot').classList.add('done');
   if (window.parent !== window) window.parent.postMessage({ source: 'shop-studio', type: 'ready', config: getConfig() }, location.origin);
 });
-window.__api = { renderer, render: () => render(true), getQuality: () => quality, setQuality, gtao, loadSample, SAMPLES, SIZES, PAPERS, HANDLES, FINISHES, design, select, drawEditor, printArea, elementSize,
+window.__api = { renderer, render: () => render(true), getQuality: () => quality, setQuality, setSpeed, getSharp: () => sharp, getComfort: () => comfort, showSample, gtao, loadSample, SAMPLES, SIZES, PAPERS, HANDLES, FINISHES, design, select, drawEditor, printArea, elementSize,
   getSide: () => side, outer, straps, patches, state, setView, setSize, setPaper, setHandle, rebuild, redrawAtlas, camera, controls, composer, scene, showTab, afterLook, making };

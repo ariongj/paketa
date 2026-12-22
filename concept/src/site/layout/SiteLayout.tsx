@@ -32,7 +32,7 @@ function DemoBadge() {
       aria-label={`${t('demoBanner')} ${t('demoBannerCta')}`}
       title={t('demoBanner')}
       className={cn(
-        'group fixed bottom-4 left-4 z-30 flex max-lg:left-auto max-lg:right-4 items-center rounded-full bg-ink/90 p-1.5 text-[12px] font-semibold text-paper shadow-xl ring-1 ring-white/10 backdrop-blur transition-all hover:bg-ink hover:pr-4',
+        'group fixed bottom-4 left-4 z-30 flex max-lg:left-auto max-lg:right-4 items-center rounded-full bg-ink/90 p-1.5 text-[12px] font-semibold text-paper shadow-xl ring-1 ring-white/10 transition-all hover:bg-ink hover:pr-4',
         NO_BADGE_MOBILE.test(pathname) && 'max-sm:hidden',
       )}
     >

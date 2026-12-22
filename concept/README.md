@@ -88,7 +88,11 @@ apps show the picture when somebody shares the link.
 Its own page, `studio.html` + `src/studio/studio.js` (three.js, plain JavaScript), so three.js is only downloaded by visitors
 who use it. `src/site/pages/Studio3D.tsx` shows it in an iframe, listens for its `shop-studio` messages and maps the design
 to a catalogue product in `src/site/components/studio/model.ts`. Papers, sizes, handles and finishes use the same ids as the
-bag options in `src/data/catalog.ts`; change both together. `studio.html?embed=1` is the turning bag on the homepage.
+bag options in `src/data/catalog.ts`; change both together. `studio.html?embed=1&story=1` is the scroll story on the
+homepage ("from sheet to bag", `src/studio/making.js`).
+
+To stay smooth it measures once how fast the visitor's device draws. While the bag moves it uses as many pixels as that device
+manages, as soon as it rests it draws the full picture, and off screen it does not draw at all.
 
 ## Product pictures
 

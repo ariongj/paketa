@@ -183,7 +183,7 @@ export function CategoriesSection({ data }: { data: DataOf<'categories'> }) {
                   <div className="relative aspect-[4/3] overflow-hidden bg-sand">
                     <Img src={c.image} alt={l(c.name)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]" />
                     <CornerTicks className="text-white opacity-0 transition-opacity duration-500 group-hover:opacity-90" />
-                    <span className="mono absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-ink backdrop-blur">{pad(i + 1)}</span>
+                    <span className="mono absolute left-4 top-4 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-medium text-ink">{pad(i + 1)}</span>
                   </div>
                   <div className="flex flex-1 items-end justify-between gap-4 p-5 sm:p-6">
                     <div className="min-w-0">
@@ -488,13 +488,13 @@ export function ProjectsSection({ data }: { data: DataOf<'projects'> }) {
             >
               <Img src={p.image} alt={l(p.title)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]" />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
-              <span className="mono absolute right-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[10.5px] text-ink backdrop-blur">
+              <span className="mono absolute right-4 top-4 rounded-full bg-white/95 px-2.5 py-1 text-[10.5px] text-ink">
                 {p.location} · {p.year}
               </span>
               <div className={cn('absolute inset-x-0 bottom-0', i === 0 ? 'p-6 sm:p-8' : 'p-5')}>
                 <div className="flex flex-wrap gap-1.5">
                   {p.tags.slice(0, 3).map((tg, k) => (
-                    <span key={k} className="mono rounded-full bg-white/15 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-white backdrop-blur">
+                    <span key={k} className="mono rounded-full bg-white/20 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-white">
                       {l(tg)}
                     </span>
                   ))}
@@ -584,7 +584,7 @@ export function BlogSection({ data }: { data: DataOf<'blog'> }) {
               <Link to={`/blog/${p.slug}`} className="group block">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white ring-1 ring-line">
                   <Img src={p.cover} small alt="" className="h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-105" />
-                  <span className="mono absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10.5px] uppercase tracking-[0.12em] text-ink backdrop-blur">{l(p.tag)}</span>
+                  <span className="mono absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10.5px] uppercase tracking-[0.12em] text-ink">{l(p.tag)}</span>
                 </div>
                 <div className="mono mt-5 flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-muted">
                   <span>{date(p.publishedAt, lang)}</span>
