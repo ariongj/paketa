@@ -10,7 +10,7 @@ import {
 } from '@/site/sections/HomeSections';
 import { IndustriesSection, LogosSection, TechnologySection } from '@/site/sections/PrintSections';
 import { PlacementBanners } from '@/site/components/Placements';
-import { StudioShowcase } from '@/site/components/studio/StudioShowcase';
+import { BagStory } from '@/site/components/studio/BagStory';
 
 function renderSection(s: HomeSection): ReactNode {
   switch (s.type) {
@@ -79,7 +79,7 @@ export default function Home() {
     return () => window.removeEventListener('message', onMessage);
   }, []);
 
-  // The 3D studio showcase is part of the storefront, not a CMS section: it comes right after the opening section (the hero).
+  // The 3D story of how a bag is made is part of the storefront, not a CMS section: it comes right after the opening section (the hero).
   const studioAfter = enabled[0]?.id;
 
   return (
@@ -89,7 +89,7 @@ export default function Home() {
           <div data-section={s.id} className="scroll-mt-24">
             {renderSection(s)}
           </div>
-          {s.id === studioAfter && <StudioShowcase />}
+          {s.id === studioAfter && <BagStory />}
           {s.type === 'featured' && <PlacementBanners position="home-banner" className="bg-paper pb-24 sm:pb-28" />}
         </Fragment>
       ))}

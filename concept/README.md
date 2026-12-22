@@ -11,6 +11,9 @@ word for cardboard); it changes in one place.
 - **Studio 3D** (`/studio-3d`): the shopper picks paper, size, colour, finish and handles, puts logo, text and QR codes on
   both sides, sees gold and silver foil catch the light, and orders the bag at the catalogue's own quantity prices. The
   order in the CMS carries a picture of the bag and a note for prepress. 14 examples to start from, undo and redo.
+- **From sheet to bag** (homepage, under the hero): as the visitor scrolls, a flat printed sheet is cut, folded, glued and
+  gets its handles, then the bag comes apart with a label on every part. It is the studio's own 3D model, so what it shows
+  can be ordered. The studio has the same view of the shopper's own design under **Pjesët** (Parts).
 - **CMS** (`/admin`): orders with a prepress and proof workflow, invoices, draft orders, complaints, products with
   quantity prices, collections, inventory, purchasing, customers, quotes, appointments, discounts, offers, homepage
   builder with live preview, pages, blog, menus, media, markets, analytics, roles and settings.
@@ -30,6 +33,9 @@ own browser only.
 order prefix and the logo mark. Everything else reads from it, including the login e-mail (`admin@<domain>`), staff
 addresses and texts. Replace `public/favicon.svg`, the title and description in `index.html`, and give `STORAGE_PREFIX`
 its own value when several versions are hosted on one address.
+
+The texts of the homepage story are in `src/site/components/studio/model.ts` (`mk0` to `mk6`), its movements and camera in
+`poseAt` and `SHOTS` in `src/studio/making.js`.
 
 `node tools/images/studio-bags.mjs` takes new pictures of the studio's bags. The examples in it carry no shop name.
 

@@ -22,13 +22,14 @@ import { BRAND } from '@/brand';
 
 /** "CMS" + small mark (top bar, left). */
 function Brand({ onClick }: { onClick?: () => void }) {
+  const name = useDb((s) => s.settings.companyName).trim() || BRAND.name;
   return (
     <Link to="/admin" onClick={onClick} className="flex items-center gap-2.5 rounded-md px-1.5 py-1 text-white">
       <span className="text-[17px] font-extrabold tracking-tight">CMS</span>
       <span className="h-4 w-px bg-white/20" aria-hidden />
       {/* Neutral CMS (PDF p.07): the mark in white, no brand colour inside the admin */}
       <LogoMark tone="mono-light" className="h-[15px] opacity-90" />
-      <span className="sr-only">{BRAND.name}</span>
+      <span className="sr-only">{name}</span>
     </Link>
   );
 }

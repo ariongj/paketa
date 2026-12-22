@@ -10,6 +10,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import qrcode from 'qrcode-generator';
 import { BRAND, MARK_PATH, storageKey } from '../brand.ts';
+import { createMaking } from './making.js';
 import '@fontsource-variable/dm-sans/wght.css';
 import '@fontsource/dm-mono/400.css';
 import '@fontsource/dm-mono/500.css';
@@ -25,13 +26,14 @@ const PAPER_TILE = 3.2;   // cm covered by one tile of the paper grain texture
 // ---------------- language ----------------
 const params = new URLSearchParams(location.search);
 // ?embed=1: only the bag, turning slowly (the homepage showcase); ?bg=ecebef sets the backdrop to match the page around it.
-const embed = params.has('embed');
+// ?story=1 with it: the page plays how the bag is made through bagStudio.setStory (see making.js).
+const embed = params.has('embed'), story = embed && params.has('story');
 if (embed) document.body.classList.add('embed');
 if (/^[0-9a-f]{6}$/i.test(params.get('bg') || '')) document.documentElement.style.setProperty('--stage', '#' + params.get('bg'));
 let lang = params.get('lang') === 'en' ? 'en' : 'sq';
 const I18N = {
   sq: {
-    camera: 'Kamera', v_front: 'Para', v_side: 'Anash', v_inside: 'Brenda',
+    camera: 'Kamera', v_front: 'Para', v_side: 'Anash', v_inside: 'Brenda', v_parts: 'Pjesët',
     light: 'Drita', light_rot: 'Rrotullo', light_bright: 'Ndriçimi',
     hud: 'Tërhiqeni për ta rrotulluar · rrota e miut për zmadhim',
     steps: 'Hapat', tab_samples: 'Shembuj', tab_bag: 'Qesja', tab_design: 'Dizajni',
@@ -68,7 +70,7 @@ const I18N = {
     spec_bag: 'Ngjyra e qeses', spec_handle: 'Doreza', spec_full: 'CMYK',
   },
   en: {
-    camera: 'Camera', v_front: 'Front', v_side: 'Side', v_inside: 'Inside',
+    camera: 'Camera', v_front: 'Front', v_side: 'Side', v_inside: 'Inside', v_parts: 'Parts',
     light: 'Light', light_rot: 'Rotate', light_bright: 'Brightness',
     hud: 'Drag to rotate · scroll to zoom',
     steps: 'Steps', tab_samples: 'Examples', tab_bag: 'Bag', tab_design: 'Design',
@@ -184,6 +186,7 @@ const hd = () => HANDLES[state.handle];
 const cuff = () => Math.min(5, Math.max(3.4, state.H * 0.12));   // the top is turned in by this much (cm)
 const holeDrop = () => cuff() * 0.58;                             // centre of the punched hole, below the top edge
 const handleSpan = () => hd().through ? 0.17 * state.W + 0.6 : 0.2 * state.W + 0.5;   // half the distance between a handle's two ends
+const baseFlap = () => state.D / 2 + Math.max(1.6, state.D * 0.14);   // the flaps that fold over each other to close the base
 const handleW = () => Math.min(hd().w, Math.max(1, state.W * hd().k));   // flat handles are narrower on small bags
 const handleDrop = () => hd().through ? Math.min(16, Math.max(8.5, state.H * 0.38)) : Math.min(9.5, Math.max(6, state.H * 0.25));
 
@@ -191,6 +194,8 @@ const handleDrop = () => hd().through ? Math.min(16, Math.max(8.5, state.H * 0.3
 const stage = document.getElementById('stage');
 let dirty = true;   // frames are drawn only when something changed
 // The scene is drawn into the composer's own anti-aliased buffer, so the canvas itself needs neither MSAA nor a preserved buffer.
+// Inside a page the studio shares that page's thread: it starts in small steps, and lets the page draw a frame between them.
+const breathe = () => !embed ? null : new Promise(done => { const late = setTimeout(done, 80); requestAnimationFrame(() => { clearTimeout(late); setTimeout(done); }); });
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 const BASE_PR = Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 2);
 renderer.setPixelRatio(BASE_PR);
@@ -224,6 +229,7 @@ function studioEnvironment() {
 scene.environment = studioEnvironment();
 scene.environmentIntensity = 0.78;
 
+await breathe();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -255,7 +261,26 @@ const groundShadow = (() => {
   floor.rotation.x = -Math.PI / 2;
   const m = new THREE.Matrix4(), dir = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), old = new THREE.Color();
   return {
-    floor, stale: true,
+    floor, stale: true, layers: LAYERS,
+    /** The same for pieces that move: their current place in the scene, written into one buffer that is kept between frames. */
+    moving(parts) {
+      let n = 0, k = 0; for (const { geometry: g } of parts) { n += g.getAttribute('position').count; k += g.index.count; }
+      const g = cast.geometry, old3 = g.getAttribute('position');
+      if (old3?.count !== n || g.index?.count !== k) {
+        cast.geometry.dispose(); cast.geometry = new THREE.BufferGeometry(); const idx = new Uint32Array(k); let base = 0, at = 0;
+        for (const { geometry: q } of parts) { for (let i = 0; i < q.index.count; i++) idx[at++] = base + q.index.getX(i); base += q.getAttribute('position').count; }
+        cast.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); cast.geometry.setIndex(new THREE.BufferAttribute(idx, 1));
+      }
+      const pos = cast.geometry.getAttribute('position'), P = pos.array; let w = 0;
+      for (const o of parts) {
+        const e = o.matrixWorld.elements, q = o.geometry.getAttribute('position').array;
+        for (let i = 0; i < q.length; i += 3, w += 3) {
+          const x = q[i], y = q[i + 1], z = q[i + 2];
+          P[w] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[w + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[w + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+        }
+      }
+      pos.needsUpdate = true; this.stale = true;
+    },
     /** The bag's pieces as one plain mesh. */
     shape(parts) {
       const pos = [], idx = [];
@@ -270,8 +295,9 @@ const groundShadow = (() => {
     draw(light) {
       if (!this.stale) return; this.stale = false;
       dir.copy(light).normalize(); a.set(0, 1, 0).cross(dir).normalize(); b.crossVectors(dir, a);
-      for (let i = 0; i < LAYERS; i++) {
-        const r = 0.17 * Math.sqrt((i + 0.5) / LAYERS), q = i * 2.39996, d = dir.clone().addScaledVector(a, r * Math.cos(q)).addScaledVector(b, r * Math.sin(q));
+      const N = cast.count = this.layers; mat.color.setRGB(step * LAYERS / N, step * LAYERS / N, step * LAYERS / N, THREE.LinearSRGBColorSpace);   // fewer lamp points while pieces move
+      for (let i = 0; i < N; i++) {
+        const r = 0.17 * Math.sqrt((i + 0.5) / N), q = i * 2.39996, d = dir.clone().addScaledVector(a, r * Math.cos(q)).addScaledVector(b, r * Math.sin(q));
         m.set(1, -d.x / d.y, 0, 0, 0, 0, 0, i * 0.0004, 0, -d.z / d.y, 1, 0, 0, 0, 0, 1); cast.setMatrixAt(i, m);
       }
       cast.instanceMatrix.needsUpdate = true;
@@ -320,10 +346,13 @@ const fbm = (x, y, s) => vnoise(x, y, s) * 0.6 + vnoise(x * 2.1, y * 2.1, s + 3)
 const GAP = 2;
 function layout() {
   const { W, H, D } = state, g = GAP;
-  const left = [g, g, D, H], front = [2 * g + D, g, W, H], right = [3 * g + D + W, g, D, H], back = [4 * g + 2 * D + W, g, W, H];
-  const bottom = [front[0], 2 * g + H, W, D];
-  return { left, front, right, back, bottom, AW: 5 * g + 2 * D + 2 * W, AH: 3 * g + H + D };
+  // while the bag is shown as a sheet, the print also covers the turned-in top and the base flaps
+  const up = making?.on ? cuff() + 0.4 : 0, down = making?.on ? baseFlap() + 0.4 : 0, y = g + up;
+  const left = [g, y, D, H], front = [2 * g + D, y, W, H], right = [3 * g + D + W, y, D, H], back = [4 * g + 2 * D + W, y, W, H];
+  const bottom = [front[0], y + H + down + g, W, D];
+  return { left, front, right, back, bottom, up, down, AW: 5 * g + 2 * D + 2 * W, AH: 3 * g + H + D + up + down };
 }
+let making = null;   // see making.js; set once the scene is ready
 let L = layout();
 
 // ---------------- bag body geometry ----------------
@@ -402,7 +431,7 @@ function buildBody() {
 // ---------------- handles ----------------
 // Rope and ribbon are threaded through two punched holes and knotted inside; paper handles are glued inside under a patch.
 // Up: the loop stands above the bag. Down: it hangs against the outside of the panel.
-function buildHandle(sgn) {
+function handleParts(sgn) {
   const h = hd(), { H } = state, a = handleSpan(), drop = handleDrop(), seed = sgn > 0 ? 1 : 2, down = state.pose === 'relaxed';
   const off = h.round ? h.r : h.th, hw = h.round ? 0 : handleW();
   const face = (x, y) => sgn * panelZ(x, Math.min(y, H), seed);
@@ -474,15 +503,16 @@ function buildHandle(sgn) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
-  if (!knots.length) return g;
-  const parts = [g.toNonIndexed()];
-  for (const p of knots) {   // the knot that stops the handle pulling out of its hole
+  return { loop: g, knots: knots.map(p => {   // the knots that stop the handle pulling out of its holes
     const kn = new THREE.SphereGeometry(1, 14, 10);
     if (h.round) kn.scale(h.r * 1.9 * CM, h.r * 1.7 * CM, h.r * 1.7 * CM); else kn.scale(hw * 0.42 * CM, 0.34 * CM, 0.26 * CM);
-    kn.translate(p.x * CM, p.y * CM, (p.z - sgn * 0.12) * CM);
-    parts.push(kn.toNonIndexed());
-  }
-  return mergeGeometries(parts);
+    return { geometry: kn, at: new THREE.Vector3(p.x * CM, p.y * CM, (p.z - sgn * 0.12) * CM) };
+  }) };
+}
+function buildHandle(sgn) {
+  const { loop, knots } = handleParts(sgn);
+  if (!knots.length) return loop;
+  return mergeGeometries([loop, ...knots.map(({ geometry, at }) => geometry.translate(at.x, at.y, at.z))].map(g => g.toNonIndexed()));
 }
 // The paper patch glued over the ends of a paper handle, inside the bag.
 function buildPatch(sgn) {
@@ -590,7 +620,10 @@ const atlas = document.createElement('canvas');
 const atlasTex = new THREE.CanvasTexture(atlas);
 atlasTex.colorSpace = THREE.SRGBColorSpace;
 atlasTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-const mottle = mottleCanvas(), fibres = fibreCanvas(), flecks = fleckCanvas();
+await breathe();
+const mottle = mottleCanvas(), fibres = fibreCanvas();
+await breathe();
+const flecks = fleckCanvas();
 const relLum = hex => { const c = new THREE.Color(hex); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; };   // linear rgb
 
 // ---------------- design: text, logos and QR codes on each side ----------------
@@ -684,6 +717,11 @@ function drawSide(ctx, PX, ox, oy, items, paint = null) {
     ctx.drawImage(src, (ox + el.x - w / 2) * PX, (oy + el.y - h / 2) * PX, w * PX, h * PX);
   }
 }
+// Cloudy patches where uncoated paper takes the ink a little less.
+function soak(x, PX, w, h) {
+  const pat = x.createPattern(inkMottle, 'repeat'); pat.setTransform(new DOMMatrix().scale(5 * PX / inkMottle.width));
+  x.save(); x.globalAlpha = 0.16; x.fillStyle = pat; x.fillRect(0, 0, w, h); x.restore();
+}
 // The printed version for the 3D model: on laminated art paper ink is solid; on uncoated kraft it soaks in a little unevenly.
 function drawPrinted(ctx, PX, ox, oy, items) {
   if (!items.length) return;
@@ -691,10 +729,7 @@ function drawPrinted(ctx, PX, ox, oy, items) {
   inkLayer.width = Math.ceil(state.W * PX); inkLayer.height = Math.ceil(state.H * PX);
   const x = inkLayer.getContext('2d');
   drawSide(x, PX, 0, 0, items);
-  x.save(); x.globalCompositeOperation = 'destination-out';
-  const pat = x.createPattern(inkMottle, 'repeat'); pat.setTransform(new DOMMatrix().scale(5 * PX / inkMottle.width));
-  x.globalAlpha = 0.16; x.fillStyle = pat; x.fillRect(0, 0, inkLayer.width, inkLayer.height);
-  x.restore();
+  x.save(); x.globalCompositeOperation = 'destination-out'; soak(x, PX, inkLayer.width, inkLayer.height); x.restore();
   ctx.save(); ctx.globalAlpha = 0.94; ctx.drawImage(inkLayer, ox * PX, oy * PX); ctx.restore();
 }
 
@@ -715,6 +750,10 @@ function drawCreases(ctx, PX) {
   }
   { const [x, y] = L.back; line(x, y + H - ay, x + W, y + H - ay); }    // where the bottom folded up against the back
   { const [x, y] = L.bottom; line(x, y + D / 2, x + W, y + D / 2); }
+  if (L.down) for (const [x, y, w] of [L.left, L.front, L.right, L.back]) {   // the sheet: turn-in, base and the crossed folds of its corners
+    line(x, y, x + w, y); line(x, y + H, x + w, y + H); line(x, y - L.up, x, y + H + L.down); line(x + w, y - L.up, x + w, y + H + L.down);
+    if (w === D) { const b = Math.min(D, L.down); line(x, y + H, x + b, y + H + b); line(x + D, y + H, x + D - b, y + H + b); }
+  }
   ctx.stroke();
 }
 // Punched holes for rope and ribbon handles, as an outline on a panel whose top-left corner is (x, y) cm; the caller fills it.
@@ -750,41 +789,51 @@ function motifTile(kind, colour, PX) {
   }
   motifTiles.set(k, c); return c;
 }
-function drawMotif(ctx, PX, x, y, w, h, u0) {
+// `up` and `down` carry the print on past the panel's top and bottom edge, onto the turn-in and the base flaps.
+function drawMotif(ctx, PX, x, y, w, h, u0, up = 0, down = 0) {
   const kind = state.motif; if (kind === 'none') return;
+  const e = up ? 0.15 : 0;   // on the sheet the panels touch: print a hair past the edge, so no line shows between them
   ctx.save(); ctx.globalAlpha *= state.paper === 'art' ? 1 : 0.92; ctx.fillStyle = state.motifColour;
-  if (kind === 'top') ctx.fillRect(x * PX, y * PX, w * PX, h * 0.46 * PX);
-  else if (kind === 'bottom') ctx.fillRect(x * PX, (y + h * 0.64) * PX, w * PX, h * 0.36 * PX);
+  if (kind === 'top') ctx.fillRect((x - e) * PX, (y - up) * PX, (w + 2 * e) * PX, (h * 0.46 + up) * PX);
+  else if (kind === 'bottom') ctx.fillRect((x - e) * PX, (y + h * 0.64) * PX, (w + 2 * e) * PX, (h * 0.36 + down) * PX);
   else if (kind === 'half') {   // one colour from the middle of the back, round the left side, to the middle of the front
     const { W, D } = state;
-    for (const [a, b] of [[0, D + W / 2], [2 * D + 1.5 * W, 2 * (D + W)]]) { const p = Math.max(a, u0), q = Math.min(b, u0 + w); if (q > p) ctx.fillRect((x + p - u0) * PX, y * PX, (q - p) * PX, h * PX); }
+    for (const [a, b] of [[0, D + W / 2], [2 * D + 1.5 * W, 2 * (D + W)]]) { const p = Math.max(a, u0), q = Math.min(b, u0 + w); const l = p === u0 ? e : 0, r = q === u0 + w ? e : 0; if (q > p) ctx.fillRect((x + p - u0 - l) * PX, (y - up) * PX, (q - p + l + r) * PX, (h + up + down) * PX); }
   }
   else {
     const pat = ctx.createPattern(motifTile(kind, state.motifColour, PX), 'repeat');
     pat.setTransform(new DOMMatrix().translate((x - u0) * PX, y * PX));
-    ctx.beginPath(); ctx.rect(x * PX, y * PX, w * PX, h * PX); ctx.clip();
-    ctx.fillStyle = pat; ctx.fillRect(x * PX, y * PX, w * PX, h * PX);
+    ctx.beginPath(); ctx.rect((x - e) * PX, (y - up) * PX, (w + 2 * e) * PX, (h + up + down) * PX); ctx.clip();
+    ctx.fillStyle = pat; ctx.fillRect((x - e) * PX, (y - up) * PX, (w + 2 * e) * PX, (h + up + down) * PX);
   }
   ctx.restore();
 }
 const roundBag = () => [[L.left, 0], [L.front, state.D], [L.right, state.D + state.W], [L.back, 2 * state.D + state.W]];
 
 let PXa = 40, baseKey = '', bumpKey = '';
-const ATLAS_MAX = Math.min(renderer.capabilities.maxTextureSize, innerWidth < 760 ? 2800 : 4000);   // phones get a smaller texture
+// Phones get a smaller texture. So does the homepage's story: it shows the whole bag, and the print has a layer of its own there.
+const ATLAS_MAX = Math.min(renderer.capabilities.maxTextureSize, (innerWidth < 760 ? 2800 : 4000) * (story ? 0.68 : 1));
 const baseC = document.createElement('canvas');   // the plain paper with its creases, reused while only the print changes
 function creaseColour(hex) {
   const c = new THREE.Color(hex), dark = relLum(hex) < 0.1, k = dark ? 1.5 : 0.84, add = dark ? 0.04 : 0;
   return `rgb(${Math.min(1, c.r * k + add) * 255 | 0},${Math.min(1, c.g * k + add) * 255 | 0},${Math.min(1, c.b * k + add) * 255 | 0})`;
 }
-function redrawAtlas() {
-  L = layout();
+// The gloss map's colour for one item, or for the bare sheet (null). Foil is bright metal; flexo ink on kraft is a touch
+// smoother than the paper; under laminate ink looks like the paper, so it needs nothing.
+function shine(el) {
+  const art = state.paper === 'art', rough = art ? FINISHES[state.finish].rough : 0.93, g = v => `rgb(0,${Math.round(Math.min(1, Math.max(0, v)) * 255)},0)`;
+  return !el ? g(rough) : isFoil(el) ? 'rgb(0,70,215)' : art ? null : g(rough - 0.12);
+}
+let paintLater = embed;   // while an embedded studio starts, it paints in steps (see warmUp)
+function redrawAtlas() { L = layout(); if (!paintLater) for (const _ of paintAtlas()); }
+function* paintAtlas() {
   PXa = Math.min(40, ATLAS_MAX / L.AW, ATLAS_MAX / L.AH);
   const PX = PXa, wpx = Math.round(L.AW * PX), hpx = Math.round(L.AH * PX), { W, D } = state, col = paperCol(), art = state.paper === 'art', c = cuff();
   // a texture already on the GPU cannot change size in place, so release it and let three.js upload a fresh one
   if (atlas.width !== wpx || atlas.height !== hpx) for (const tx of [atlasTex, bumpTex, roughTex, alphaTex]) tx.dispose();
 
   // colour: the plain paper layer is rebuilt only when the paper, its size or its colour changes
-  const k = [state.paper, W, state.H, D, col, state.motif, state.motifColour, wpx, hpx].join('|');
+  const k = [state.paper, W, state.H, D, col, state.motif, state.motifColour, wpx, hpx, L.up].join('|');
   if (k !== baseKey) {
     baseKey = k; baseC.width = wpx; baseC.height = hpx;
     const bx = baseC.getContext('2d');
@@ -796,18 +845,22 @@ function redrawAtlas() {
     if (state.paper === 'kraft-brown') { tile(mottle, PX / 40, 'soft-light', 0.16); tile(fibres, PX / 40, 'soft-light', 0.5); tile(flecks, PX / 40, 'multiply', 0.32); tile(mottle, PX / 90, 'soft-light', 0.2); }
     else if (state.paper === 'kraft-white') { tile(fibres, PX / 40, 'soft-light', 0.3); tile(flecks, PX / 40, 'multiply', 0.07); tile(mottle, PX / 90, 'soft-light', 0.12); }
     else tile(mottle, PX / 90, 'soft-light', 0.05);
-    for (const [R, u0] of roundBag()) drawMotif(bx, PX, R[0], R[1], R[2], R[3], u0);
+    for (const [R, u0] of roundBag()) drawMotif(bx, PX, R[0], R[1], R[2], R[3], u0, L.up, L.down);
     bx.save(); bx.strokeStyle = creaseColour(col); bx.lineWidth = 0.05 * PX; bx.globalAlpha = art ? 0.3 : 0.55;
-    drawCreases(bx, PX); bx.restore();
+    if (!L.up) drawCreases(bx, PX); bx.restore();   // on the sheet they are pressed in later, so there they are relief only
   }
+  yield;
   atlas.width = wpx; atlas.height = hpx;
   const ctx = atlas.getContext('2d');
   ctx.drawImage(baseC, 0, 0);
-  drawPrinted(ctx, PX, L.front[0], L.front[1], design.front);
-  drawPrinted(ctx, PX, L.back[0], L.back[1], design.back);
+  if (!making?.on) {   // shown in parts, the print is a layer of its own
+    drawPrinted(ctx, PX, L.front[0], L.front[1], design.front);
+    drawPrinted(ctx, PX, L.back[0], L.back[1], design.back);
+  }
   atlasTex.needsUpdate = true;
+  yield;
 
-  const reliefKey = [W, state.H, D, wpx, hpx].join('|');
+  const reliefKey = [W, state.H, D, wpx, hpx, L.up].join('|');
   if (reliefKey !== bumpKey) {   // the relief (creases, turned-in top) does not depend on the print or the colour
     bumpKey = reliefKey;
     bumpC.width = wpx; bumpC.height = hpx;
@@ -820,16 +873,16 @@ function redrawAtlas() {
     bumpTex.needsUpdate = true;
   }
 
+  yield;
   // gloss (roughness, green channel) and metal (blue channel) in one map; half resolution is plenty
-  const hs = 0.5, P = PX * hs, ch = v => Math.round(Math.min(1, Math.max(0, v)) * 255);
-  const baseRough = art ? FINISHES[state.finish].rough : 0.93;
+  const hs = 0.5, P = PX * hs;
   roughC.width = Math.round(wpx * hs); roughC.height = Math.round(hpx * hs);
   const r = roughC.getContext('2d');
-  r.fillStyle = `rgb(0,${ch(baseRough)},0)`; r.fillRect(0, 0, roughC.width, roughC.height);
-  // foil is bright metal; flexo ink on kraft is a touch smoother than the bare paper; under laminate ink looks like the paper
-  const paint = el => isFoil(el) ? 'rgb(0,70,215)' : art ? null : `rgb(0,${ch(baseRough - 0.12)},0)`;
-  drawSide(r, P, L.front[0], L.front[1], design.front, paint);
-  drawSide(r, P, L.back[0], L.back[1], design.back, paint);
+  r.fillStyle = shine(null); r.fillRect(0, 0, roughC.width, roughC.height);
+  if (!making?.on) {
+    drawSide(r, P, L.front[0], L.front[1], design.front, shine);
+    drawSide(r, P, L.back[0], L.back[1], design.back, shine);
+  }
   roughTex.needsUpdate = true;
 
   // cut-outs: green = paper, black = punched hole
@@ -837,10 +890,12 @@ function redrawAtlas() {
   const al = alphaC.getContext('2d');
   al.fillStyle = 'rgb(255,255,0)'; al.fillRect(0, 0, alphaC.width, alphaC.height);
   al.fillStyle = '#000';
-  for (const R of [L.front, L.back]) { cutPath(al, P, R[0], R[1]); al.fill(); }
+  for (const R of [L.front, L.back]) { cutPath(al, P, R[0], R[1]); al.fill(); if (L.up) { cutPath(al, P, R[0], R[1] - 2 * holeDrop()); al.fill(); } }   // the holes go through the turn-in too
   alphaTex.needsUpdate = true;
 
-  cuffV.value = 1 - (GAP + c) / L.AH;
+  cuffV.value = making?.on ? 2 : 1 - (GAP + c) / L.AH;   // in parts, the turned-in top is a real flap
+  yield;
+  making?.paint();
   dirty = true;
   queueNotify();
 }
@@ -848,15 +903,22 @@ function redrawAtlas() {
 // ---------------- materials & meshes ----------------
 const paperN = paperNormal(); paperN.channel = 1;
 const paperN0 = paperN.clone(); paperN0.channel = 0; paperN0.needsUpdate = true;   // the same grain for parts that only have one UV set
+await breathe();
 const rope = twistTex(3, 0.5), cord = twistTex(2, 0.25);
+await breathe();
 const outerMat = new THREE.MeshPhysicalMaterial({
   map: atlasTex, normalMap: paperN, normalScale: new THREE.Vector2(0.1, 0.1),
   bumpMap: bumpTex, bumpScale: 1.6, roughnessMap: roughTex, roughness: 1, metalnessMap: roughTex, metalness: 1,
   alphaMap: alphaTex, alphaTest: 0.5, side: THREE.FrontSide, sheenRoughness: 0.5, sheenColor: 0xffffff,
 });
 // three.js uses either a normal map or a bump map; apply the crease relief on top of the paper grain.
+// On the sheet the crease colour is not part of the print: it comes from the relief, as strong as the creases are pressed in.
+const creaseK = { value: 0 }, creaseCol = { value: new THREE.Color() };
 outerMat.onBeforeCompile = sh => {
-  sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>',
+  sh.uniforms.creaseK = creaseK; sh.uniforms.creaseCol = creaseCol;
+  sh.fragmentShader = 'uniform float creaseK;\nuniform vec3 creaseCol;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+    '#include <map_fragment>\n#ifdef USE_BUMPMAP\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, creaseCol, creaseK * smoothstep( 0.46, 0.3, texture2D( bumpMap, vBumpMapUv ).x ) );\n#endif')
+    .replace('#include <normal_fragment_maps>',
     '#include <normal_fragment_maps>\n#if defined( USE_BUMPMAP ) && defined( USE_NORMALMAP_TANGENTSPACE )\n\tnormal = perturbNormalArb( - vViewPosition, normal, dHdxy_fwd(), faceDirection );\n#endif')
     // hot foil mirrors the bright side of the studio: real gold and silver reflect far more than the ink colour they are drawn with
     .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n\tfloat foil = smoothstep( 0.4, 0.75, metalnessFactor );\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, min( diffuseColor.rgb * 1.7 + 0.02, vec3( 1.0 ) ), foil );')
@@ -866,6 +928,7 @@ outerMat.customProgramCacheKey = () => 'bag-outer';
 // Inside: the bare paper, except for the top band where the printed outside is turned in.
 const cuffV = { value: 0.9 }, cuffColour = { value: new THREE.Color(WHITE) };
 const innerMat = new THREE.MeshStandardMaterial({
+  polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 24,   // along a fold both sides meet at the same depth: the outside wins, or white specks show
   color: 0xffffff, vertexColors: true, normalMap: paperN, normalScale: new THREE.Vector2(0.35, 0.35),
   alphaMap: alphaTex, alphaTest: 0.5, roughness: 0.92, side: THREE.BackSide,
 });
@@ -895,12 +958,13 @@ for (const s of straps) { s.castShadow = s.receiveShadow = true; }
 bag.add(outer, inner, ...straps, ...patches);
 
 const handleHex = () => state.handleColour === 'match' ? paperCol() : state.handleColour;
+const relief = () => state.paper === 'art' ? 1.3 : 1.8;
 function applyColours() {
   const P = PAPERS[state.paper], art = state.paper === 'art', F = FINISHES[state.finish], col = paperCol();
   outerMat.clearcoat = art ? F.coat : 0; outerMat.clearcoatRoughness = art ? F.coatRough : 0.5;
   outerMat.sheen = art ? F.sheen : 0.1; outerMat.sheenColor.set(col).lerp(new THREE.Color(0xffffff), 0.4);
   outerMat.normalScale.setScalar(art ? F.grain : P.grain);
-  outerMat.bumpScale = art ? 1.3 : 1.8;
+  outerMat.bumpScale = relief();
   innerMat.color.set(P.inner); cuffColour.value.set(col);
   patchMat.color.set(P.inner);
   const hc = handleHex();
@@ -909,18 +973,41 @@ function applyColours() {
   handleMats.rope.sheenColor.set(hc).lerp(new THREE.Color(0xffffff), 0.3);
   straps.forEach(s => { s.material = handleMats[state.handle]; });
   document.documentElement.style.setProperty('--bagc', col);
+  creaseCol.value.set(creaseColour(col)); creaseK.value = 0;
+  making?.look();
   dirty = true;
 }
 
 function rebuild() {
   L = layout();
-  const body = buildBody();
-  outer.geometry.dispose(); outer.geometry = body; inner.geometry = body;
-  straps.forEach((s, i) => { s.geometry.dispose(); s.geometry = buildHandle(i === 0 ? 1 : -1); });
+  if (!making.on) {   // as a sheet or in parts, making.js has its own pieces
+    const body = buildBody();
+    outer.geometry.dispose(); outer.geometry = body; inner.geometry = body;
+    straps.forEach((s, i) => { s.geometry.dispose(); s.geometry = buildHandle(i === 0 ? 1 : -1); });
+  }
   patches.forEach((p, i) => { p.visible = !hd().through; p.geometry.dispose(); p.geometry = p.visible ? buildPatch(i === 0 ? 1 : -1) : new THREE.BufferGeometry(); });
   contact.scale.set(state.W * CM / 0.69 * 1.04, state.D * CM / 0.69 * 1.1, 1);
-  groundShadow.shape([outer, ...straps]);
   redrawAtlas();
+  if (making?.on) making.rebuild(); else groundShadow.shape([outer, ...straps]);
+}
+
+// ---------------- the bag in parts ----------------
+const BOARDED = new Set(['p-qese-luksoze', 'p-qese-blerjesh']);   // catalogue bags with a board base
+making = createMaking({
+  CM, PAPER_TILE, state, design, bag, camera, controls, stage, straps, patches, vnoise, profile, panelZ, cuff, hd, handleSpan, handleDrop, handleW, holeDrop, baseFlap, handleParts,
+  outerMat, innerMat, depthMat: outer.customDepthMaterial, foilShader: outerMat.onBeforeCompile, paperN0, contact, relief, creaseK, drawSide, soak, shine, basePaper: baseC,
+  layout: () => L, px: () => PXa, printPx: innerWidth < 760 ? 30 : 40, lang: () => lang, name: P2, finish: () => FINISHES[state.finish], paper: () => PAPERS[state.paper], hasBoard: () => BOARDED.has(state.product),
+  hasFoil: () => design.front.some(isFoil), isDark: () => relLum(paperCol()) < 0.2,
+  cutColour: () => { const c = new THREE.Color(paperCol()).getHSL({}), hot = c.s > 0.5 && (c.h < 0.12 || c.h > 0.92); return hot ? '#ffffff' : relLum(paperCol()) < 0.2 ? '#ff6a4d' : '#d23517'; },
+  shadow: parts => groundShadow.moving(parts),
+});
+function showParts(as) {
+  if (making.on) return;
+  making.enter(as); document.body.classList.add('in-parts'); outer.visible = inner.visible = false; resize(); applyColours(); rebuild();
+}
+function hideParts() {
+  if (!making.on) return;
+  making.leave(); document.body.classList.remove('in-parts'); resize(); outer.visible = inner.visible = true; groundShadow.layers = 40; applyColours(); rebuild();
 }
 
 // ---------------- camera views ----------------
@@ -940,15 +1027,30 @@ function viewTarget(name) {
   return { pos, target };
 }
 function setView(name, animate = true) {
+  if (making.on && making.mode === 'story') return;   // the story has its own camera
+  if (making.on) name = 'parts';                      // still in parts: only fit the frame again
   document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
-  const to = viewTarget(name);
+  const to = name === 'parts' ? partsTarget() : viewTarget(name);
   if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     camera.position.copy(to.pos); controls.target.copy(to.target); tween = null; dirty = true; return;
   }
   tween = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), to };
 }
-document.getElementById('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); });
-controls.addEventListener('start', () => { tween = null; document.querySelectorAll('#views button').forEach(b => b.classList.remove('on')); });
+function partsTarget() {
+  const v = making.view(), a = THREE.MathUtils.degToRad(v.az), e = THREE.MathUtils.degToRad(v.el);
+  return { target: v.at, pos: new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(v.d).add(v.at) };
+}
+document.getElementById('views').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.view === 'parts' && !(making.on && making.goal)) { showParts('parts'); making.parts(true); setView('parts'); return; }
+  if (making.on) {   // the parts go back together, seen from the side that was asked for
+    const name = b.dataset.view === 'parts' ? '34' : b.dataset.view; making.parts(false);
+    document.querySelectorAll('#views button').forEach(x => x.classList.toggle('on', x.dataset.view === name));
+    tween = { t0: performance.now(), p0: camera.position.clone(), q0: controls.target.clone(), to: viewTarget(name) }; return;
+  }
+  setView(b.dataset.view);
+});
+controls.addEventListener('start', () => { tween = null; making.hold(); if (!making.on) document.querySelectorAll('#views button').forEach(b => b.classList.remove('on')); });
 
 // ---------------- controls ----------------
 const $ = id => document.getElementById(id);
@@ -1235,6 +1337,7 @@ function hatch(dark) {
   return hatchCache[dark];
 }
 function drawEditor() {
+  if (embed) return;
   const { W, H } = state, avail = Math.max(120, ed.parentElement.clientWidth - 18);
   let s = avail / W; if (H * s > 330) s = 330 / H;
   const dpr = Math.min(window.devicePixelRatio || 1, 2), cw = Math.round(W * s), ch = Math.round(H * s);
@@ -1426,14 +1529,15 @@ cutNormalMat.customProgramCacheKey = () => 'bag-cut-normals';
 const baseOverride = gtao.renderOverride.bind(gtao), ccSave = new THREE.Color();
 gtao.renderOverride = (r, overrideMaterial, target, clearColor, clearAlpha) => {
   if (overrideMaterial !== gtao.normalMaterial) return baseOverride(r, overrideMaterial, target, clearColor, clearAlpha);
-  const saved = [];
-  scene.traverse(o => { if (o.isMesh) { saved.push([o, o.material]); o.material = (o === outer || o === inner) ? cutNormalMat : gtao.normalMaterial; } });
+  const saved = [], off = [];   // clear layers cast no crease shading
+  scene.traverse(o => { if (o.isMesh) { saved.push([o, o.material]); o.material = (o === outer || o === inner || o.userData.cut) ? cutNormalMat : gtao.normalMaterial; if (o.userData.noAO && o.visible) { o.visible = false; off.push(o); } } });
   r.getClearColor(ccSave); const ca = r.getClearAlpha(), ac = r.autoClear;
   r.setRenderTarget(target); r.autoClear = false;
   r.setClearColor(clearColor); r.setClearAlpha(clearAlpha || 0); r.clear();
   r.render(scene, camera);
   r.autoClear = ac; r.setClearColor(ccSave); r.setClearAlpha(ca);
   for (const [o, m] of saved) o.material = m;
+  for (const o of off) o.visible = true;
 };
 composer.addPass(gtao);
 composer.addPass(new OutputPass());
@@ -1443,24 +1547,71 @@ let aoScale = 0.5;
 function resize() {
   const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight), pr = renderer.getPixelRatio();
   renderer.setSize(w, h, false); camera.aspect = w / h;
-  if (embed) camera.setViewOffset(w, h, 0, 24, w, h);   // a little higher in the frame: the homepage puts its example buttons below
-  camera.updateProjectionMatrix();
+  if (making.on && !story) {   // the labels stay clear of the buttons above and below
+    const low = w < 700; making.frame(low ? { l: 0, r: 0, t: 46 / h, b: 8 / h } : { l: 0, r: 0, t: 54 / h, b: 48 / h });
+  }
+  if (making.on) camera.setViewOffset(w, h, ...making.offset(w, h), w, h);
+  else if (embed) camera.setViewOffset(w, h, 0, 24, w, h);
+  else camera.clearViewOffset();   // a little higher in the frame: the homepage puts its example buttons below
+  camera.updateProjectionMatrix(); making.resized();
   composer.setPixelRatio(pr); composer.setSize(w, h);
   if (aoScale > 0) gtao.setSize(Math.max(1, Math.round(w * pr * aoScale)), Math.max(1, Math.round(h * pr * aoScale)));
   dirty = true;
 }
 // Keep it smooth: if frames run slow while the bag is moving, step the quality down once or twice (resolution first, then the extra shading).
-const QUALITY = [{ pr: BASE_PR, ao: 0.5 }, { pr: Math.min(BASE_PR, 1.25), ao: 0.4 }, { pr: 1, ao: 0 }];
+const QUALITY = [{ pr: BASE_PR, ao: 0.5 }, { pr: Math.min(BASE_PR, 1.4), ao: 0.35 }, { pr: Math.min(BASE_PR, 1.15), ao: 0 }];
 let quality = 0, slowFrames = 0, lastMove = 0;
 function setQuality(q) {
   quality = q; renderer.setPixelRatio(QUALITY[q].pr); aoScale = QUALITY[q].ao; gtao.enabled = aoScale > 0; resize();
 }
 new ResizeObserver(resize).observe(stage); resize();
 
-let active = true;   // the homepage pauses the embedded bag while it is off screen
+// The first picture needs every shader and texture at once, which can hold a page still for seconds. Prepare them ahead:
+// the browser builds the shaders side by side, the textures go to the graphics card one at a time.
+let warm = false;
+async function warmUp() {
+  const soon = p => Promise.race([p, new Promise(done => setTimeout(done, 6000))]).catch(() => {});
+  // Wait until the graphics card has done what it was given, so work never piles up in front of the page.
+  const gl = renderer.getContext(), settle = async () => {
+    const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+    for (let i = 0; i < 80; i++) { await breathe(); if (gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED) break; }
+    gl.deleteSync(f);
+  };
+  const build = (what, into) => { const t0 = renderer.getRenderTarget(); renderer.setRenderTarget(into); const p = renderer.compileAsync(what, camera); renderer.setRenderTarget(t0); return soon(p); };
+  paintLater = false; for (const _ of paintAtlas()) await breathe();
+  const plain = [outer, inner], own = plain.map(m => m.material), quads = new THREE.Scene(), quad = new THREE.PlaneGeometry(2, 2);
+  await build(scene, composer.readBuffer);
+  if (gtao.enabled) {   // the shading pass has its own versions
+    plain.forEach(m => { m.material = cutNormalMat; }); const cut = build(bag, gtao.normalRenderTarget); plain.forEach((m, i) => { m.material = own[i]; }); await cut;
+    for (const m of [gtao.normalMaterial, gtao.gtaoMaterial, gtao.pdMaterial]) quads.add(new THREE.Mesh(quad, m));
+    await build(quads, gtao.gtaoRenderTarget); quad.dispose();
+  }
+  const textures = new Set();
+  scene.traverse(o => { for (const m of [o.material].flat()) if (m) for (const v of Object.values(m)) if (v?.isTexture && !v.isRenderTargetTexture && v.image) textures.add(v); });
+  for (const tx of textures) { await breathe(); renderer.initTexture(tx); }
+  // a first drawing nobody sees: shadows, then the bag, then the whole picture
+  const t0 = renderer.getRenderTarget(); await settle();
+  renderer.shadowMap.needsUpdate = true; groundShadow.draw(key.position); await settle();
+  if (making.on) making.step(0);
+  renderer.setRenderTarget(composer.readBuffer); renderer.render(scene, camera); renderer.setRenderTarget(t0); await settle();
+  composer.render(); await settle();
+  warm = dirty = true;
+}
+let turned = false;   // zooming and dragging move the camera inside their own events, before the next frame asks
+controls.addEventListener('change', () => { turned = true; });
+let active = true, lastTick = 0;   // the homepage pauses the embedded bag while it is off screen
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function render(force = false) {
-  if (!active && !force) return;
+  if (!(active && warm) && !force) return;
   let moved = false;
+  if (making.on) {
+    const now = performance.now(), dt = Math.min(0.1, (now - lastTick) / 1000); lastTick = now;
+    moved = making.step(dt);
+    if (groundShadow.stale) { dirty = true; groundShadow.layers = 14; }
+    else if (groundShadow.layers < 40 && !force) { groundShadow.layers = 40; groundShadow.stale = dirty = true; }   // everything is still: draw the shadow properly
+    if (making.mode === 'story') controls.autoRotate = making.free() && !calm;
+    else if (making.closed) { hideParts(); dirty = true; }
+  }
   if (tween) {
     moved = true;
     const k = Math.min(1, (performance.now() - tween.t0) / 650), e = 1 - Math.pow(1 - k, 3);
@@ -1468,20 +1619,21 @@ function render(force = false) {
     controls.target.lerpVectors(tween.q0, tween.to.target, e);
     if (k === 1) tween = null;
   }
-  moved = controls.update() || moved;
+  moved = controls.update() || turned || moved; turned = false;
   if (moved && !force && !navigator.webdriver) {
     const now = performance.now(), dt = now - lastMove; lastMove = now;
-    if (dt < 250) {   // consecutive moving frames: slower than about 33 fps counts against the current quality
-      slowFrames = dt > 30 ? slowFrames + 1 : Math.max(0, slowFrames - 0.5);
+    if (dt < 250) {   // consecutive moving frames: slower than 25 a second counts against the current quality (a phone saving battery is held at 30)
+      slowFrames = dt > 40 ? slowFrames + 1 : Math.max(0, slowFrames - 0.5);
       if (slowFrames > 20 && quality < QUALITY.length - 1) { slowFrames = 0; setQuality(quality + 1); }
     }
   }
   if (moved || dirty || force) {
     if (dirty || force) { renderer.shadowMap.needsUpdate = true; groundShadow.draw(key.position); }
+    if (making.on) { camera.updateMatrixWorld(); making.pin(); }
     composer.render(); dirty = false;
   }
 }
-renderer.setAnimationLoop(render);
+renderer.setAnimationLoop(() => render());   // not `render` itself: the loop passes the time, which would read as `force`
 
 // ---------------- the storefront's side of the glass ----------------
 // What the shopper has built, in the catalogue's own vocabulary (option ids match src/data/catalog.ts).
@@ -1505,7 +1657,7 @@ function getConfig() {
     paper: state.paper, size: state.size, width: state.W, depth: state.D, height: state.H,
     colour: paperCol(), finish: state.paper === 'art' ? state.finish : null, handle: state.handle, handleColour: handleHex(),
     motif: state.motif, product: state.product,
-    foil: all.some(isFoil), items: { front: design.front.length, back: design.back.length }, spec: describe(),
+    foil: all.some(isFoil), board: BOARDED.has(state.product), items: { front: design.front.length, back: design.back.length }, spec: describe(),
   };
 }
 let notifyQueued = false;
@@ -1517,6 +1669,7 @@ function queueNotify() {
 }
 // A square picture of the bag as designed, for the cart line and the order in the CMS.
 function snapshot(size = 420) {
+  if (making.on && making.mode === 'parts') { hideParts(); document.querySelectorAll('#views button').forEach(b => b.classList.remove('on')); }   // the picture shows the whole bag
   const p0 = camera.position.clone(), q0 = controls.target.clone(), tw = tween, v = viewTarget(side === 'back' ? 'back' : '34');
   tween = null; camera.position.copy(v.pos); controls.target.copy(v.target); camera.lookAt(v.target);
   composer.render();
@@ -1528,7 +1681,7 @@ function snapshot(size = 420) {
 }
 function setLang(next) {
   if (next !== 'sq' && next !== 'en' || next === lang) return;
-  lang = next; applyLang(); queueNotify();
+  lang = next; applyLang(); making.relabel(); dirty = true; queueNotify();
 }
 // The design is kept for the browser tab, so a visitor who goes to the cart and comes back finds it again.
 const STORE = storageKey('studio-design');
@@ -1596,7 +1749,11 @@ async function refreshShop() {
 }
 addEventListener('storage', e => { if (e.key === storageKey('db')) refreshShop(); });
 const setActive = on => { active = !!on; if (active) dirty = true; };
-window.bagStudio = { getConfig, snapshot, setLang, loadSample: showSample, setActive, refreshShop };
+// The homepage's story of how a bag is made: `t` runs from 0 (a printed sheet) to 7 (the finished bag); `frame` is the
+// part of the picture the page keeps free for the bag, as fractions from each side.
+const setStory = (t, now = false) => { if (story) making.seek(t, now); };
+const setFrame = frame => { making.frame(frame); resize(); };
+window.bagStudio = { getConfig, snapshot, setLang, loadSample: showSample, setActive, refreshShop, setStory, setFrame };
 
 // ---------------- start ----------------
 function fontsReady() {
@@ -1613,9 +1770,11 @@ document.fonts?.addEventListener?.('loadingdone', () => {
 if (qrcode.stringToBytesFuncs?.['UTF-8']) qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];   // QR links with accents
 
 applyLang();
-applyColours(); rebuild(); setView('34', false);
+if (!story) { applyColours(); rebuild(); setView('34', false); }
 Promise.all([fontsReady(), loadShopArt()]).then(async () => {
   maskCache.clear();
+  if (story) { making.enter('story'); outer.visible = inner.visible = false; controls.maxDistance = 9; }
+  await breathe();
   // The storefront can open the studio on a given bag, ?paper=kraft-brown&size=M&handle=twisted&finish=matte (ids as in the
   // catalogue), or on an example, ?sample=butik. Without either, a visitor who comes back finds the design they left.
   const paper = PAPERS[params.get('paper')] ? params.get('paper') : null, size = (params.get('size') || '').toUpperCase();
@@ -1631,12 +1790,13 @@ Promise.all([fontsReady(), loadShopArt()]).then(async () => {
   if (embed) {   // a showpiece, not a tool: it turns by itself, the mouse can spin it, and scrolling the page is never caught
     controls.enableZoom = false; controls.enablePan = false;
     if (matchMedia('(pointer: coarse)').matches) { controls.enabled = false; renderer.domElement.style.touchAction = 'auto'; }
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setSpin(true);
+    if (story) controls.autoRotateSpeed = 1.1; else if (!calm) setSpin(true);
   }
+  if (embed) await warmUp(); else warm = true;
   window.__ready = true;
   if (!embed) record();
   $('boot').classList.add('done');
   if (window.parent !== window) window.parent.postMessage({ source: 'shop-studio', type: 'ready', config: getConfig() }, location.origin);
 });
 window.__api = { renderer, render: () => render(true), getQuality: () => quality, setQuality, gtao, loadSample, SAMPLES, SIZES, PAPERS, HANDLES, FINISHES, design, select, drawEditor, printArea, elementSize,
-  getSide: () => side, outer, straps, patches, state, setView, setSize, setPaper, setHandle, rebuild, redrawAtlas, camera, controls, composer, scene, showTab, afterLook };
+  getSide: () => side, outer, straps, patches, state, setView, setSize, setPaper, setHandle, rebuild, redrawAtlas, camera, controls, composer, scene, showTab, afterLook, making };
