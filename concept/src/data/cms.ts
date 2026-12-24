@@ -1532,7 +1532,7 @@ export function buildMenus(): Menu[] {
         ]),
         url('mi-industries', T('Industritë', 'Industries'), '/industrite'),
         url('mi-technology', T('Teknologjia', 'Technology'), '/teknologjia'),
-        url('mi-projects', T('Projektet', 'Projects'), '/projektet'),
+        url('mi-projects', T('Shembuj', 'Examples'), '/projektet'),
         url('mi-about', T('Rreth nesh', 'About'), '/rreth-nesh'),
         url('mi-blog', T('Blog', 'Blog'), '/blog'),
         url('mi-contact', T('Kontakt', 'Contact'), '/kontakt'),
@@ -1552,7 +1552,7 @@ export function buildMenus(): Menu[] {
           url('mi-f-about', T('Rreth nesh', 'About'), '/rreth-nesh'),
           url('mi-f-technology', T('Teknologjia', 'Technology'), '/teknologjia'),
           url('mi-f-industries', T('Industritë', 'Industries'), '/industrite'),
-          url('mi-f-projects', T('Projektet', 'Projects'), '/projektet'),
+          url('mi-f-projects', T('Shembuj', 'Examples'), '/projektet'),
           url('mi-f-blog', T('Blog', 'Blog'), '/blog'),
           url('mi-f-contact', T('Kontakt', 'Contact'), '/kontakt'),
         ]),
@@ -1577,11 +1577,11 @@ export function buildContentModels(projects: Project[], home: HomeSection[], loc
   return [
     {
       id: 'cm-projektet',
-      name: T('Projektet (raste studimi)', 'Projects (case studies)'),
+      name: T('Shembuj & projekte', 'Examples & projects'),
       source: 'projects',
       fields: [
         { key: 'title', label: T('Titulli', 'Title'), type: 'text' },
-        { key: 'location', label: T('Klienti / qyteti', 'Client / city'), type: 'text' },
+        { key: 'location', label: T('Klienti / qyteti (vetëm për punë të kryera)', 'Client / city (finished jobs only)'), type: 'text' },
         { key: 'year', label: T('Viti', 'Year'), type: 'number' },
         { key: 'tags', label: T('Kategoritë', 'Categories'), type: 'choice' },
         { key: 'summary', label: T('Përshkrimi', 'Summary'), type: 'text' },
@@ -1607,6 +1607,7 @@ export function buildContentModels(projects: Project[], home: HomeSection[], loc
       fields: [
         { key: 'title', label: T('Makina / procesi', 'Machine / process'), type: 'text' },
         { key: 'text', label: T('Përshkrimi', 'Description'), type: 'text' },
+        { key: 'scene', label: T('Vizatimi', 'Drawing'), type: 'choice' },
       ],
       entries: tech ? tech.data.items.length : 0,
     },

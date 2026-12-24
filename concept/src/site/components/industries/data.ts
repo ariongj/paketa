@@ -6,8 +6,7 @@ const T = (sq: string, en: string): L10n => ({ sq, en });
 
 /**
  * Industries served (/industrite, /industrite/:slug).
- * `points` are the six bullets from the client's own site; products, categories and
- * technologies link the industry to the catalogue and the /teknologjia page.
+ * `points` are the six short bullets; products, categories and technologies link the industry to the catalogue and the /teknologjia page.
  */
 export interface Industry {
   slug: string;
@@ -16,13 +15,12 @@ export interface Industry {
   /** One-line positioning under the name */
   tagline: L10n;
   intro: L10n;
-  /** Six bullets (client's site) */
+  /** Six bullets */
   points: L10n[];
   /** What this industry typically needs from its packaging — and how we answer it */
   requirements: { title: L10n; text: L10n }[];
-  /** Hero image + small gallery (existing photos only) */
+  /** The packs where they are used: a picture with points to press (see Place) */
   image: string;
-  gallery: string[];
   categoryIds: string[];
   productIds: string[];
   /** TECH ids (company/tech.ts) */
@@ -79,8 +77,7 @@ export const INDUSTRIES: Industry[] = [
         ),
       },
     ],
-    image: '/images/banner/kuti-ushqimore.webp',
-    gallery: ['/images/p/kuti-pice.webp', '/images/p/mbajtese-gotash.webp', '/images/p/etiketa-vaj-ulliri.webp'],
+    image: '/images/vend/ushqim.webp',
     categoryIds: ['cat-kuti-ushqimore', 'cat-etiketa'],
     productIds: ['p-kuti-pice', 'p-kuti-takeaway', 'p-kuti-embelsirash', 'p-mbajtese-gotash', 'p-etiketa-ushqimore', 'p-etiketa-vere', 'p-shrink-sleeve', 'p-kuti-caji'],
     tech: ['offset-b1', 'flexo-led', 'digital-labels', 'die-cutting', 'folder-gluing'],
@@ -133,8 +130,7 @@ export const INDUSTRIES: Industry[] = [
         ),
       },
     ],
-    image: '/images/banner/kuti-produktesh.webp',
-    gallery: ['/images/p/qese-blerjesh.webp', '/images/p/kuti-lodrash.webp', '/images/p/katalog.webp'],
+    image: '/images/vend/raft.webp',
     categoryIds: ['cat-kuti-produktesh', 'cat-qese-letre', 'cat-materiale-promovuese'],
     productIds: ['p-kuti-mailer', 'p-kuti-lodrash', 'p-kuti-dhurate', 'p-qese-blerjesh', 'p-qese-ngjyre', 'p-qese-kraft', 'p-katalog', 'p-fletepalosje'],
     tech: ['offset-b1', 'digital-cartons', 'digital-labels', 'die-cutting', 'folder-gluing', 'uv-coating'],
@@ -187,8 +183,7 @@ export const INDUSTRIES: Industry[] = [
         ),
       },
     ],
-    image: '/images/p/etiketa-kozmetike.webp',
-    gallery: ['/images/p/kuti-kozmetike.webp', '/images/p/etiketa-transparente.webp', '/images/p/qese-luksoze.webp'],
+    image: '/images/vend/banjo.webp',
     categoryIds: ['cat-kuti-produktesh', 'cat-etiketa', 'cat-finishing'],
     productIds: ['p-kuti-kozmetike', 'p-etiketa-kozmetike', 'p-etiketa-transparente', 'p-kuti-dhurate', 'p-qese-luksoze', 'p-qese-premium', 'p-hot-foil', 'p-reliev'],
     tech: ['offset-b1', 'digital-labels', 'uv-coating', 'finishing-qc', 'die-cutting'],
@@ -241,8 +236,7 @@ export const INDUSTRIES: Industry[] = [
         ),
       },
     ],
-    image: '/images/p/etiketa-detergjent.webp',
-    gallery: ['/images/p/etiketa-letra-te-lagura.webp', '/images/p/shrink-sleeve.webp', '/images/p/etiketa-detergjent-2.webp'],
+    image: '/images/vend/lavanderi.webp',
     categoryIds: ['cat-etiketa', 'cat-kuti-produktesh'],
     productIds: ['p-etiketa-detergjent', 'p-etiketa-letra-lagura', 'p-shrink-sleeve', 'p-etiketa-transparente', 'p-kuti-mailer', 'p-etiketa-ushqimore'],
     tech: ['flexo-led', 'digital-labels', 'uv-coating', 'finishing-qc'],
@@ -295,8 +289,7 @@ export const INDUSTRIES: Industry[] = [
         ),
       },
     ],
-    image: '/images/p/katalog.webp',
-    gallery: ['/images/p/dosje-prezantimi.webp', '/images/p/kartevizita.webp', '/images/p/fletepalosje.webp'],
+    image: '/images/vend/tavoline.webp',
     categoryIds: ['cat-materiale-promovuese', 'cat-finishing'],
     productIds: ['p-katalog', 'p-fletepalosje', 'p-kartevizita', 'p-dosje', 'p-blloqe', 'p-hot-foil', 'p-folje-uv', 'p-reliev'],
     tech: ['digital-cartons', 'offset-b1', 'uv-coating', 'finishing-qc'],
@@ -321,6 +314,6 @@ export function projectsForIndustry(ind: Industry, projects: Project[]) {
   return projects
     .map((p) => ({ p, s: score(p) }))
     .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s || b.p.year - a.p.year)
+    .sort((a, b) => b.s - a.s || (b.p.year ?? 0) - (a.p.year ?? 0))
     .map((x) => x.p);
 }

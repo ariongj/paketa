@@ -1,3 +1,5 @@
+import { SelectField } from '@/admin/components/editorial/ui';
+import { TECH } from '@/site/components/company/tech';
 import type { ReactNode } from 'react';
 import { CalendarClock, Ticket } from 'lucide-react';
 import type { HeroSlide, HomeSection, HomeSectionType, L10n } from '@/lib/types';
@@ -465,7 +467,7 @@ function TechnologyForm({ data, set }: { data: DataOf<'technology'>; set: SetDat
         <L10nInput label={t('text')} value={data.text} onChange={(text) => set({ ...data, text })} multiline rows={4} />
       </Group>
       <Group title={t('grpImage')}>
-        <ImageField value={data.image} onChange={(image) => set({ ...data, image })} aspect="aspect-[4/5] max-w-[240px]" />
+        <ImageField value={data.image} onChange={(image) => set({ ...data, image })} aspect="aspect-[16/10] max-w-[320px]" />
       </Group>
       <Group title={t('techList')}>
         <ListEditor
@@ -473,7 +475,7 @@ function TechnologyForm({ data, set }: { data: DataOf<'technology'>; set: SetDat
           onChange={(items) => set({ ...data, items })}
           max={12}
           addLabel={t('addTech')}
-          newItem={() => ({ title: emptyL10n(), text: emptyL10n() })}
+          newItem={() => ({ title: emptyL10n(), text: emptyL10n(), scene: '' })}
           thumb={(_, i) => <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-canvas font-mono text-[11.5px] font-medium tabular-nums text-ink-soft">{String(i + 1).padStart(2, '0')}</span>}
           title={(it, i) => l(it.title) || t('tech', { n: i + 1 })}
           subtitle={(it) => l(it.text)}
@@ -481,6 +483,14 @@ function TechnologyForm({ data, set }: { data: DataOf<'technology'>; set: SetDat
             <>
               <L10nInput label={t('title')} value={it.title} onChange={(title) => up({ title })} />
               <L10nInput label={t('text')} value={it.text} onChange={(text) => up({ text })} multiline rows={3} />
+              <SelectField label={t('scene')} hint={t('sceneHint')} value={it.scene ?? ''} onChange={(e) => up({ scene: e.target.value })}>
+                <option value="">{t('sceneNone')}</option>
+                {TECH.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {l(x.name)}
+                  </option>
+                ))}
+              </SelectField>
             </>
           )}
         />

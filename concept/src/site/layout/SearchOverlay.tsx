@@ -48,7 +48,7 @@ export function SearchOverlay() {
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[85]">
-          <motion.div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
+          <motion.div className="absolute inset-0 bg-ink/55" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
           <motion.div
             className="relative max-h-[88vh] overflow-y-auto bg-paper shadow-2xl"
             initial={{ y: '-100%' }}

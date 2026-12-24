@@ -55,6 +55,8 @@ export interface Tech {
   /** Machine / configuration shown as a mono chip */
   machine?: string;
   text: L10n;
+  /** What the moving drawing shows, in three steps (see TechScene) */
+  steps: [L10n, L10n, L10n];
   bestFor: L10n[];
   /** Indicative run-length span on a 0–4 scale: 0 samples · 1 short · 2 medium · 3–4 long (presses only) */
   runs?: [number, number];
@@ -75,6 +77,11 @@ export const TECH: Tech[] = [
       'Offset me fletë në formatin B1 për kuti kartoni të palosshme dhe paketime për ushqim, farmaci e kozmetikë — me ngjyrë të qëndrueshme nga fleta e parë te e fundit.',
       'Sheet-fed offset in B1 format for folding cartons and food, pharmaceutical and cosmetic packaging — with consistent colour from the first sheet to the last.',
     ),
+    steps: [
+      T('Katër pllaka, nga një për çdo ngjyrë: cyan, magenta, e verdhë dhe e zezë.', 'Four plates, one for each ink: cyan, magenta, yellow and black.'),
+      T('Fleta kalon poshtë secilës dhe merr nga një ngjyrë.', 'The sheet passes under each of them and picks up one ink at a time.'),
+      T('Pas së katërtës fotografia është e plotë, njësoj në çdo fletë.', 'After the fourth the picture is complete, the same on every sheet.'),
+    ],
     bestFor: [T('Kuti kartoni të palosshme', 'Folding cartons'), T('Paketime ushqimore', 'Food packaging'), T('Kuti farmaceutike & kozmetike', 'Pharma & cosmetic cartons')],
     runs: [1.7, 4],
     output: T('Kuti', 'Cartons'),
@@ -90,6 +97,11 @@ export const TECH: Tech[] = [
       'Etiketa digjitale me cilësi premium — pa pllaka printimi, prandaj tirazhet e shkurtra, seritë provë dhe punët me shumë versione janë ekonomike.',
       'Premium-quality digital labels — no printing plates, so short runs, test batches and multi-version jobs stay economical.',
     ),
+    steps: [
+      T('Nuk ka pllaka: skedari shkon drejt te koka e printimit.', 'There are no plates: the file goes straight to the print head.'),
+      T('Çdo etiketë në rrotull mund të jetë ndryshe.', 'Every label on the roll can be different.'),
+      T('Prandaj ia vlen edhe për sasi të vogla.', 'That is why it pays off even for small quantities.'),
+    ],
     bestFor: [T('Etiketa premium', 'Premium labels'), T('Tirazhe të shkurtra & seri provë', 'Short runs & test batches'), T('Punë me shumë versione', 'Multi-version jobs')],
     runs: [0.2, 2.2],
     output: T('Etiketa', 'Labels'),
@@ -105,6 +117,11 @@ export const TECH: Tech[] = [
       'Makinë etiketash me tetë njësi ngjyre dhe tharje LED UV — për etiketa në tirazhe të mëdha dhe shrink sleeve, me ngjyra që thahen menjëherë.',
       'An eight-colour label press with LED UV curing — for high-volume labels and shrink sleeves, with inks cured instantly.',
     ),
+    steps: [
+      T('Etiketat shkojnë nga një rrotull në tjetrin, pa ndalur.', 'The labels run from one reel to the other without stopping.'),
+      T('Tetë njësi vendosin tetë ngjyra, njëra pas tjetrës.', 'Eight units lay down eight inks, one after the other.'),
+      T('Drita LED UV e than ngjyrën menjëherë.', 'The LED UV light cures the ink at once.'),
+    ],
     bestFor: [T('Etiketa në tirazhe të mëdha', 'High-volume labels'), T('Shrink sleeve', 'Shrink sleeves'), T('Etiketa për ushqime, pije & detergjentë', 'Food, beverage & household labels')],
     runs: [1.8, 4],
     output: T('Etiketa & sleeve', 'Labels & sleeves'),
@@ -120,6 +137,11 @@ export const TECH: Tech[] = [
       'Makinë digjitale për tirazhe të shkurtra, mostra, maketa dhe punë urgjente — mënyra më e shpejtë për ta parë dizajnin në karton të vërtetë para prodhimit.',
       'A digital press for short runs, samples, mock-ups and urgent jobs — the quickest way to see a design on real board before production.',
     ),
+    steps: [
+      T('Koka kalon mbi kartonin e sheshtë dhe e printon direkt.', 'The head runs over the flat board and prints straight onto it.'),
+      T('Fleta tjetër mund të ketë dizajn tjetër.', 'The next sheet can carry another design.'),
+      T('E shihni kutinë tuaj në karton të vërtetë para tirazhit.', 'You see your box on real board before the full run.'),
+    ],
     bestFor: [T('Mostra & maketa', 'Samples & mock-ups'), T('Tirazhe të shkurtra', 'Short runs'), T('Punë urgjente & materiale promovuese', 'Urgent jobs & promotional print')],
     runs: [0, 1.4],
     output: T('Kuti & shtyp', 'Cartons & print'),
@@ -134,6 +156,11 @@ export const TECH: Tech[] = [
       'I jep paketimit formën dhe strukturën përfundimtare: prerje, bigim dhe perforim i fletëve të printuara saktësisht sipas dieline-it.',
       'Gives packaging its final shape and structure: cutting, creasing and perforating printed sheets exactly along the dieline.',
     ),
+    steps: [
+      T('Fleta e printuar vendoset nën matricë.', 'The printed sheet is placed under the die.'),
+      T('Tehet presin konturin, vijat e buta shënojnë palosjet.', 'Blades cut the outline, blunt rules press in the folds.'),
+      T('Mbetjet hiqen dhe mbetet vetëm kutia e sheshtë.', 'The waste is taken off and only the flat box remains.'),
+    ],
     bestFor: [T('Kuti & tabaka', 'Boxes & trays'), T('Mbajtëse & inserte', 'Holders & inserts'), T('Forma të personalizuara', 'Custom shapes')],
     categories: ['cat-kuti-produktesh', 'cat-kuti-ushqimore'],
   },
@@ -146,6 +173,11 @@ export const TECH: Tech[] = [
       'Linja e ngjitjes i kthen fletët e printuara dhe të prera në kuti të gatshme — të palosura, të ngjitura dhe të dorëzuara të sheshta.',
       'The folder-gluing line turns printed, die-cut sheets into finished boxes — folded, glued and delivered flat.',
     ),
+    steps: [
+      T('Një vijë ngjitësi vihet në skajin e kutisë.', 'A line of glue goes on the edge of the box.'),
+      T('Muret palosen dhe mbyllen rreth e qark.', 'The walls fold round and close.'),
+      T('Kutia ju vjen e sheshtë dhe hapet me një lëvizje.', 'The box reaches you flat and opens in one movement.'),
+    ],
     bestFor: [T('Kuti produktesh të gatshme', 'Ready-to-fill product cartons'), T('Paketime ushqimore', 'Food packaging'), T('Kuti farmaceutike & kozmetike', 'Pharma & cosmetic cartons')],
     categories: ['cat-kuti-produktesh', 'cat-kuti-ushqimore'],
   },
@@ -158,6 +190,11 @@ export const TECH: Tech[] = [
       'Mbrojtje, shkëlqim dhe pamje premium — llak në gjithë sipërfaqen ose UV selektiv që i nxjerr në pah logon dhe detajet.',
       'Protection, shine and a premium look — full-surface varnish or selective spot UV to make logos and details stand out.',
     ),
+    steps: [
+      T('Llaku vihet vetëm aty ku e kërkon dizajni.', 'The varnish goes only where the design asks for it.'),
+      T('Drita UV e forcon në çast.', 'UV light hardens it at once.'),
+      T('Pjesa me llak shkëlqen, pjesa tjetër mbetet mat.', 'The varnished part shines, the rest stays matte.'),
+    ],
     bestFor: [T('Mbrojtje e sipërfaqes', 'Surface protection'), T('Llak UV selektiv', 'Spot UV'), T('Kuti & materiale premium', 'Premium boxes & print')],
     categories: ['cat-finishing', 'cat-kuti-produktesh'],
   },
@@ -170,6 +207,11 @@ export const TECH: Tech[] = [
       'Para çdo dorëzimi kontrollojmë përmasat, ngjyrën, strukturën dhe finishing-un — përfshirë efektet speciale si stampimi me folje dhe relievi.',
       'Before every delivery we check size, colour, structure and finish — including specialty effects such as hot-foil and embossing.',
     ),
+    steps: [
+      T('Kutitë krahasohen me provën që keni aprovuar.', 'The boxes are compared with the proof you approved.'),
+      T('Shihen përmasat, ngjyra, prerja dhe finishimi.', 'Size, colour, cutting and finish are looked at.'),
+      T('Ajo që nuk përputhet hiqet para paketimit.', 'Anything that does not match is taken out before packing.'),
+    ],
     bestFor: [T('Stampim me folje & reliev', 'Hot-foil & embossing'), T('Kontroll i ngjyrës & përmasave', 'Colour & size checks'), T('Paketim për dërgesë', 'Packing for delivery')],
     categories: ['cat-finishing'],
   },
@@ -246,8 +288,8 @@ export const SERVICES: ServiceItem[] = [
     icon: Warehouse,
     title: T('Magazinim & dërgesa', 'Storage & delivery'),
     text: T(
-      'Magazinim për stokun tuaj dhe dërgesë me automjetet tona në gjithë Kosovën dhe në rajon.',
-      'Storage for your stock and delivery with our own vehicles across Kosovo and the region.',
+      'Magazinim për stokun tuaj dhe dërgesë në gjithë Kosovën dhe në rajon.',
+      'Storage for your stock and delivery across Kosovo and the region.',
     ),
     tag: T('Kosovë + rajon', 'Kosovo + region'),
   },

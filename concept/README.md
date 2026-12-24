@@ -7,7 +7,13 @@ word for cardboard); it changes in one place.
 - **Storefront**: homepage built from CMS sections, a catalogue of 46 print products in 6 categories, a configurator on
   every product (options, quantity prices, live total, artwork upload), cart and business checkout (company, NUI, PO
   number, prices excl. VAT with 18 % VAT added), order confirmation, a request-a-quote flow, industries, technology,
-  projects, blog, pages, search and saved items.
+  examples, blog, pages, search and saved items.
+- **Size to scale**: every product with a size shows it drawn next to an A4 sheet or a bank card, with the other sizes as
+  outlines (`src/site/components/product/SizeScale.tsx`).
+- **Settings to click** (homepage, industries): five rendered scenes, a café counter, a shelf, a bathroom, a laundry and a
+  desk. Each pack in the picture opens its product and price.
+- **How it is made** (technology page): eight printing and finishing processes as small moving drawings, and a slider that
+  shows which process suits a quantity.
 - **Studio 3D** (`/studio-3d`): the shopper picks paper, size, colour, finish and handles, puts logo, text and QR codes on
   both sides, sees gold and silver foil catch the light, and orders the bag at the catalogue's own quantity prices. The
   order in the CMS carries a picture of the bag and a note for prepress. 14 examples to start from, undo and redo.
@@ -67,7 +73,9 @@ apps show the picture when somebody shares the link.
 
 ## What is sample content
 
-- Company data, bank account, prices, lead times, product texts, projects, articles: examples, editable in the CMS.
+- Company data, bank account, prices, lead times, product texts, articles: examples, editable in the CMS.
+- The examples page shows products from the catalogue, not jobs for real clients, and says so. A finished job is added in the
+  CMS under **Shembuj & projekte** with its city and year; it then appears as a finished project.
 - Orders, customers, staff, quotes and appointments: generated. Addresses end in `.example` or `@example.com`.
 - Machines and capabilities on the technology page: described by type, without makes. Adjust to what the customer has.
 - Product pictures: rendered for this concept (see below), so there are no photo rights to clear.
@@ -96,7 +104,7 @@ manages, as soon as it rests it draws the full picture, and off screen it does n
 
 ## Product pictures
 
-`tools/images` draws and renders all 68 pictures, so a customer's own range or colours can be added the same way:
+`tools/images` draws and renders the pictures (every product, a close-up of it, and five settings), so a customer's own range or colours can be added the same way:
 
 ```bash
 node tools/images/art.mjs art
@@ -107,11 +115,21 @@ cd tools/images && ART=../../art python scenes.py . --out ../../renders
 ```
 
 ```bash
+cd tools/images && ART=../../art python scenes.py p/ --close --out ../../renders
+```
+
+```bash
+cd tools/images && ART=../../art python places.py . --out ../../renders
+```
+
+```bash
 python tools/images/publish.py renders
 ```
 
 `art.mjs` draws the printed designs (needs Playwright), `scenes.py` builds and lights the packs (needs `pip install bpy`, about
-40 seconds per picture), `publish.py` writes the WebP files and updates the media library (needs `pillow`). Pass a name
+40 seconds per picture; `--close` moves the camera in for the second picture), `places.py` renders the five settings,
+`publish.py` writes the WebP files, the media library and the positions of the clickable points in `src/data/places.ts` (needs
+`pillow`). Pass a name
 instead of `.` to render one picture, and `--preview` for a quick look.
 
 ## Tech

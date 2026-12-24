@@ -2,13 +2,14 @@ import { useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Check, FilePlus2, FileText, Paperclip, PenTool, Phone, Shapes, Trash2 } from 'lucide-react';
 import { Checkbox, Input, Select, Textarea } from '@/components/ui/Field';
+import { Img } from '@/components/ui/misc';
 import { useDict, useL, useLang } from '@/i18n';
 import { useSettings } from '@/store/hooks';
 import { allCities } from '@/lib/pricing';
 import { cn } from '@/lib/utils';
 import { fileExt, fileSize, qtyText } from '@/site/components/product/print';
 import { QT } from './dict';
-import { RFQ_KINDS, type RfqKind } from './kinds';
+import { KIND_IMAGE, RFQ_KINDS, type RfqKind } from './kinds';
 import { COLOURS, FINISHES, KIND_ICON, MATERIALS, QTY_PRESETS, RFQ_FILE_EXT, SIZE_MODE, sizeText, type RfqForm } from './model';
 import { date } from '@/lib/format';
 
@@ -34,7 +35,6 @@ export function StepKind({ form, patch, error }: { form: RfqForm; patch: Patch; 
       <StepHead title={t('q1')} text={t('q1d')} />
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4" role="radiogroup">
         {RFQ_KINDS.map((k) => {
-          const Icon = KIND_ICON[k];
           const on = form.kind === k;
           return (
             <button
@@ -44,16 +44,16 @@ export function StepKind({ form, patch, error }: { form: RfqForm; patch: Patch; 
               aria-checked={on}
               onClick={() => patch({ kind: k, material: form.kind === k ? form.material : '' })}
               className={cn(
-                'group relative flex flex-col items-start rounded-2xl border p-4 text-left transition-all duration-200',
+                'group relative flex flex-col overflow-hidden rounded-2xl border text-left transition-colors duration-200',
                 on ? 'border-ink bg-ink text-paper shadow-[0_18px_34px_-20px_rgb(18_16_20/0.8)]' : 'border-line bg-white hover:-translate-y-0.5 hover:border-ink/30 hover:shadow-[0_18px_34px_-26px_rgb(18_16_20/0.5)]',
               )}
             >
-              <span className={cn('grid h-11 w-11 place-items-center rounded-xl transition-colors', on ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-700')}>
-                <Icon className="h-5 w-5" strokeWidth={1.8} />
+              <span className="block aspect-[4/3] w-full overflow-hidden bg-sand">
+                <Img src={KIND_IMAGE[k]} small eager alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
               </span>
-              <span className="mt-4 text-[15px] font-semibold leading-tight">{t(`k_${k}`)}</span>
-              <span className={cn('mt-1 text-[12.5px] leading-snug', on ? 'text-paper/65' : 'text-muted')}>{t(`k_${k}D`)}</span>
-              <span className={cn('absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full transition-all', on ? 'bg-white text-ink' : 'border border-ink/15')}>{on && <Check className="h-3 w-3" strokeWidth={3} />}</span>
+              <span className="px-3.5 pt-3 text-[15px] font-semibold leading-tight">{t(`k_${k}`)}</span>
+              <span className={cn('mt-1 px-3.5 pb-3.5 text-[12.5px] leading-snug', on ? 'text-paper/65' : 'text-muted')}>{t(`k_${k}D`)}</span>
+              <span className={cn('absolute right-2.5 top-2.5 grid h-6 w-6 place-items-center rounded-full shadow-sm transition-colors', on ? 'bg-ink text-white' : 'bg-white/90 ring-1 ring-ink/15')}>{on && <Check className="h-3 w-3" strokeWidth={3} />}</span>
             </button>
           );
         })}

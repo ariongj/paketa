@@ -126,7 +126,7 @@ export const INDUSTRIES: IndustryInfo[] = [
       T('Shrink sleeve për shishe me formë', 'Shrink sleeves for shaped bottles'),
       T('Menu, insertë dhe ngjitëse në të njëjtën porosi', 'Menus, inserts and stickers in the same order'),
     ],
-    image: '/images/p/kuti-pice.webp',
+    image: '/images/vend/ushqim.webp',
     categoryIds: ['cat-kuti-ushqimore', 'cat-etiketa'],
   },
   {
@@ -141,7 +141,7 @@ export const INDUSTRIES: IndustryInfo[] = [
       T('Kuti postare për dyqanin online', 'Mailer boxes for the online shop'),
       T('Katalogë dhe fletëpalosje për pikat e shitjes', 'Catalogues and leaflets for points of sale'),
     ],
-    image: '/images/p/qese-blerjesh.webp',
+    image: '/images/vend/raft.webp',
     categoryIds: ['cat-kuti-produktesh', 'cat-qese-letre', 'cat-materiale-promovuese'],
   },
   {
@@ -156,7 +156,7 @@ export const INDUSTRIES: IndustryInfo[] = [
       T('Sete dhuratash me insert sipas produktit', 'Gift sets with an insert cut to the product'),
       T('Qese butiku me shirit saten', 'Boutique bags with satin ribbon'),
     ],
-    image: '/images/p/kuti-kozmetike.webp',
+    image: '/images/vend/banjo.webp',
     categoryIds: ['cat-kuti-produktesh', 'cat-etiketa', 'cat-finishing'],
   },
   {
@@ -171,7 +171,7 @@ export const INDUSTRIES: IndustryInfo[] = [
       T('Rrotulla gati për linjën e etiketimit', 'Rolls ready for the labelling line'),
       T('Kuti transporti me shenjat e trajtimit', 'Shipping boxes with handling marks'),
     ],
-    image: '/images/p/etiketa-detergjent.webp',
+    image: '/images/vend/lavanderi.webp',
     categoryIds: ['cat-etiketa', 'cat-kuti-produktesh'],
   },
   {
@@ -186,12 +186,14 @@ export const INDUSTRIES: IndustryInfo[] = [
       T('Blloqe shënimesh me kopertinën tuaj', 'Notebooks with your cover'),
       T('Folje, reliev dhe llak UV në kopertinë', 'Foil, embossing and spot UV on the cover'),
     ],
-    image: '/images/p/katalog.webp',
+    image: '/images/vend/tavoline.webp',
     categoryIds: ['cat-materiale-promovuese', 'cat-finishing'],
   },
 ];
 
 export interface TechnologyInfo {
+  /** The moving drawing (see TechScene) */
+  scene: string;
   title: L10n;
   text: L10n;
 }
@@ -199,6 +201,7 @@ export interface TechnologyInfo {
 /** The eight production technologies on the homepage. */
 export const TECHNOLOGIES: TechnologyInfo[] = [
   {
+    scene: 'offset-b1',
     title: T('Printim offset i paketimeve — formati B1', 'Offset packaging printing — B1 format'),
     text: T(
       'Kuti kartoni të palosshme për ushqim, farmaci dhe kozmetikë, kuti tortash dhe paketime fast-food — në format B1, me ngjyrë të njëtrajtshme në gjithë tirazhin.',
@@ -206,6 +209,7 @@ export const TECHNOLOGIES: TechnologyInfo[] = [
     ),
   },
   {
+    scene: 'digital-labels',
     title: T('Printim digjital i etiketave', 'Digital label printing'),
     text: T(
       'Etiketa vetëngjitëse premium për tirazhe të shkurtra dhe të mesme, lansime produktesh, seri testuese dhe punë me shumë versione.',
@@ -213,6 +217,7 @@ export const TECHNOLOGIES: TechnologyInfo[] = [
     ),
   },
   {
+    scene: 'flexo-led',
     title: T('Etiketa flexo — 8 ngjyra, LED UV', 'Flexo label printing — 8-colour LED UV'),
     text: T(
       'Volume të mëdha etiketash dhe shrink sleeve për ushqim, pije, kozmetikë dhe produkte shtëpiake — me tharje të menjëhershme LED UV.',
@@ -220,6 +225,7 @@ export const TECHNOLOGIES: TechnologyInfo[] = [
     ),
   },
   {
+    scene: 'digital-cartons',
     title: T('Printim digjital i paketimeve', 'Digital packaging printing'),
     text: T(
       'Tirazhe të shkurtra, maketa, mostra, punë urgjente dhe produkte të personalizuara — para se projekti të kalojë në offset.',
@@ -227,18 +233,22 @@ export const TECHNOLOGIES: TechnologyInfo[] = [
     ),
   },
   {
+    scene: 'die-cutting',
     title: T('Prerje me matricë', 'Die-cutting'),
     text: T('I jep paketimit formën dhe strukturën përfundimtare, me saktësi të lartë në çdo fletë.', 'Gives packaging its final shape and structure, precisely on every sheet.'),
   },
   {
+    scene: 'folder-gluing',
     title: T('Ngjitje kutish', 'Folder gluing'),
     text: T('Fletët e printuara dhe të prera shndërrohen në kuti të gatshme për mbushje.', 'Turns printed, die-cut sheets into finished boxes ready for filling.'),
   },
   {
+    scene: 'uv-coating',
     title: T('Llak UV & veshje', 'UV varnish & coating'),
     text: T('Mbrojtje, shkëlqim ose efekt mat — për një pamje premium që zgjat.', 'Protection, gloss or a matte effect — for a premium look that lasts.'),
   },
   {
+    scene: 'finishing-qc',
     title: T('Finishim & kontroll cilësie', 'Finishing & quality control'),
     text: T(
       'Prerje, inspektim dhe paketim — kontrollojmë përmasat, ngjyrën, strukturën dhe finishimin para dorëzimit.',
@@ -334,8 +344,8 @@ export function buildHome(now = new Date()): HomeSection[] {
       type: 'featured',
       enabled: true,
       data: {
-        eyebrow: T('Më të porositurat', 'Most ordered'),
-        title: T('Produktet që bizneset *riporosisin*', 'The products businesses *reorder*'),
+        eyebrow: T('Çmimet', 'Prices'),
+        title: T('Zgjidhni një produkt, *shihni çmimin*', 'Pick a product, *see the price*'),
         mode: 'bestsellers',
         productIds: [],
       },
@@ -365,8 +375,8 @@ export function buildHome(now = new Date()): HomeSection[] {
         eyebrow: T('Industritë', 'Industries'),
         title: T('Paketim për çdo *raft.*', 'Packaging for every *shelf.*'),
         subtitle: T(
-          'Pesë industri, një standard: ngjyrë e saktë, materiali i duhur dhe afate që mbahen.',
-          'Five industries, one standard: accurate colour, the right material and deadlines that hold.',
+          'Zgjidhni industrinë, pastaj prekni një produkt në foto për të parë çmimin.',
+          'Choose an industry, then tap a product in the picture to see its price.',
         ),
         items: INDUSTRIES.map((ind) => ({
           title: ind.title,
@@ -427,7 +437,7 @@ export function buildHome(now = new Date()): HomeSection[] {
           'From 100 digital labels to hundreds of thousands of offset boxes — we pick the process that gives your project the best quality at the right price. Prepress, printing, finishing and quality control all happen in the same factory.',
         ),
         image: '/images/misc/production.webp',
-        items: TECHNOLOGIES.map((x) => ({ title: x.title, text: x.text })),
+        items: TECHNOLOGIES.map((x) => ({ title: x.title, text: x.text, scene: x.scene })),
       },
     },
     {
@@ -449,7 +459,7 @@ export function buildHome(now = new Date()): HomeSection[] {
     {
       id: 'stats',
       type: 'stats',
-      enabled: true,
+      enabled: false,
       data: {
         image: '/images/misc/range.webp',
         quote: T(
@@ -467,10 +477,10 @@ export function buildHome(now = new Date()): HomeSection[] {
     {
       id: 'projects',
       type: 'projects',
-      enabled: true,
+      enabled: false,
       data: {
-        eyebrow: T('Realizime', 'Our work'),
-        title: T('Paketime sipas *industrisë*', 'Packaging by *industry*'),
+        eyebrow: T('Shembuj', 'Examples'),
+        title: T('Nga cili *do të nisnit?*', 'Which one would *you start from?*'),
         subtitle: T(
           'Një përzgjedhje kutish, etiketash dhe qesesh, me materialin dhe finishing-un e secilës.',
           'A selection of boxes, labels and bags, with the material and finish of each one.',
@@ -616,137 +626,153 @@ const TAG = {
   foil: T('Folje', 'Foil'),
   ecommerce: T('E-commerce', 'E-commerce'),
   kraft: T('Kraft', 'Kraft'),
+  print: T('Materiale promovuese', 'Promotional print'),
 };
 
+/** Worked examples, not finished jobs: each one links to the product it is built from. Real jobs are added in the CMS with a place and a year. */
 export const PROJECTS: Project[] = [
   {
-    id: 'pr-1',
-    title: T('Pastiçeri — kuti ëmbëlsirash', 'Pâtisserie — pastry boxes'),
-    location: 'Prishtinë',
-    year: 2025,
+    id: 'ex-embelsira',
+    title: T('Kuti ëmbëlsirash me dy ngjyra', 'Two-colour pastry box'),
+    productId: 'p-kuti-embelsirash',
     tags: [TAG.food, TAG.offset],
     summary: T(
-      'Kuti me kapak për pastiçeri në karton GC1 krem, me logo me dy ngjyra dhe laminim mat që e mban kutinë të pastër në vitrinë.',
-      'Lidded boxes for a pâtisserie in cream GC1 board, with a two-colour logo and matte lamination that keeps the box clean in the display case.',
+      'Karton krem GC1, logo me dy ngjyra dhe laminim mat, që kutia të mbetet e pastër në vitrinë.',
+      'Cream GC1 board, a two-colour logo and matte lamination, so the box stays clean in the display case.',
     ),
     image: '/images/p/kuti-embelsirash.webp',
     featured: true,
   },
   {
-    id: 'pr-2',
-    title: T('Kafeteri — mbajtëse gotash', 'Coffee bar — cup carriers'),
-    location: 'Prishtinë',
-    year: 2025,
-    tags: [TAG.food, TAG.kraft],
-    summary: T(
-      'Mbajtëse për dy gota në karton kraft me ilustrim të printuar në një ngjyrë — e palosur nga një fletë e vetme, pa ngjitës.',
-      'Two-cup carriers in kraft board with a one-colour illustration — folded from a single sheet, no glue.',
-    ),
-    image: '/images/p/mbajtese-gotash.webp',
-    featured: true,
-  },
-  {
-    id: 'pr-3',
-    title: T('Restorant sushi — kuti me mëngë', 'Sushi restaurant — sleeved boxes'),
-    location: 'Prizren',
-    year: 2025,
-    tags: [TAG.food, TAG.offset],
-    summary: T(
-      'Kuti sushi me tabaka të bardhë dhe mëngë të printuar me motiv të kuq — mëngët ndërrohen sipas menysë pa ndryshuar kutinë.',
-      'Sushi boxes with a white tray and a red patterned printed sleeve — sleeves change with the menu while the box stays the same.',
-    ),
-    image: '/images/p/kuti-sushi.webp',
-    featured: true,
-  },
-  {
-    id: 'pr-4',
-    title: T('Reçel artizanal — etiketa në rrotull', 'Artisan jam — roll labels'),
-    location: 'Gjakovë',
-    year: 2026,
-    tags: [TAG.labels, TAG.digital],
-    summary: T(
-      'Dy shije, dy etiketa në një tirazh: etiketa letre semi-gloss në rrotull, të printuara në digjital dhe të prera për aplikim automatik.',
-      'Two flavours, two labels in one run: semi-gloss paper roll labels, digitally printed and die-cut for automatic application.',
-    ),
-    image: '/images/p/etiketa-ushqimore-rrotull-2.webp',
-    featured: true,
-  },
-  {
-    id: 'pr-5',
-    title: T('Detergjent — etiketa për bidonë', 'Detergent — bottle labels'),
-    location: 'Ferizaj',
-    year: 2025,
-    tags: [TAG.labels, TAG.flexo],
-    summary: T(
-      'Etiketa në PP të bardhë, rezistente ndaj kimikateve dhe ujit, të printuara në flexo LED UV për bidonë 1 litër.',
-      'White PP labels resistant to chemicals and water, printed on LED UV flexo for 1-litre bottles.',
-    ),
-    image: '/images/p/etiketa-detergjent.webp',
-    featured: true,
-  },
-  {
-    id: 'pr-6',
-    title: T('Vaj ulliri ekstra i virgjër — etiketa', 'Extra virgin olive oil — labels'),
-    location: 'Rahovec',
-    year: 2024,
-    tags: [TAG.labels, TAG.digital],
-    summary: T(
-      'Etiketa në letër të strukturuar me ilustrim botanik, të printuara në digjital dhe të dorëzuara në rrotull për mbushjen manuale.',
-      'Textured-paper labels with a botanical illustration, digitally printed and supplied on rolls for hand application.',
-    ),
-    image: '/images/p/etiketa-vaj-ulliri.webp',
-    featured: true,
-  },
-  {
-    id: 'pr-7',
-    title: T('Çaj bimor — kuti çaji', 'Herbal tea — tea cartons'),
-    location: 'Pejë',
-    year: 2025,
+    id: 'ex-caj',
+    title: T('Dy shije çaji, një strukturë', 'Two teas, one structure'),
+    productId: 'p-kuti-caji',
     tags: [TAG.box, TAG.offset, TAG.foil],
     summary: T(
-      'Seri kutish për dy shije çaji në karton GC2, me detaje me folje ari dhe laminim mat — një dieline, dy dizajne në të njëjtën fletë.',
-      'A carton series for two tea flavours in GC2 board, with gold foil details and matte lamination — one dieline, two designs on the same sheet.',
+      'E njëjta kuti në karton GC2 me dy dizajne, të shtypura në të njëjtën fletë. Detajet janë me folje ari.',
+      'The same GC2 carton with two designs, printed on the same sheet. The details are in gold foil.',
     ),
     image: '/images/p/kuti-caji.webp',
     featured: true,
   },
   {
-    id: 'pr-8',
-    title: T('Kuti dhuratash për e-commerce', 'E-commerce gift mailers'),
-    location: 'Prishtinë',
-    year: 2026,
+    id: 'ex-vaj',
+    title: T('Etiketë vaji me ilustrim', 'Illustrated olive oil label'),
+    productId: 'p-etiketa-vaj',
+    tags: [TAG.labels, TAG.digital],
+    summary: T(
+      'Letër me teksturë dhe ilustrim botanik, e printuar në digjital. Del në rrotull, për t’u ngjitur me dorë ose me makinë.',
+      'Textured paper with a botanical illustration, printed digitally. Comes on a roll, for hand or machine application.',
+    ),
+    image: '/images/p/etiketa-vaj-ulliri.webp',
+    featured: true,
+  },
+  {
+    id: 'ex-kozmetike',
+    title: T('Kuti kozmetike me folje', 'Cosmetic carton with foil'),
+    productId: 'p-kuti-kozmetike',
+    tags: [TAG.box, TAG.offset, TAG.foil],
+    summary: T(
+      'Karton i bardhë me sipërfaqe soft-touch dhe logo me folje. Kutia pritet sipas tubit ose shishes suaj.',
+      'White board with a soft-touch surface and a foil logo. The box is cut to your tube or bottle.',
+    ),
+    image: '/images/p/kuti-kozmetike.webp',
+    featured: true,
+  },
+  {
+    id: 'ex-qese',
+    title: T('Qese butiku me dorezë litari', 'Boutique bag with rope handles'),
+    productId: 'p-qese-premium',
+    tags: [TAG.bags, TAG.offset],
+    summary: T(
+      'Art letër 170 g me laminim mat, një logo e madhe në një ngjyrë dhe dorezë pambuku.',
+      '170 gsm art paper with matte lamination, one large single-colour logo and cotton handles.',
+    ),
+    image: '/images/p/qese-premium-litar.webp',
+    featured: true,
+  },
+  {
+    id: 'ex-recel',
+    title: T('Dy shije reçeli në një tirazh', 'Two jam flavours in one run'),
+    productId: 'p-etiketa-ushqimore',
+    tags: [TAG.labels, TAG.digital],
+    summary: T(
+      'Etiketa letre semi-gloss në rrotull. Në digjital çdo shije ka dizajnin e vet, pa pllaka shtesë.',
+      'Semi-gloss paper labels on a roll. Printed digitally, each flavour has its own design with no extra plates.',
+    ),
+    image: '/images/p/etiketa-ushqimore-rrotull-2.webp',
+    featured: true,
+  },
+  {
+    id: 'ex-sushi',
+    title: T('Kuti sushi me mëngë', 'Sushi box with a sleeve'),
+    productId: 'p-kuti-sushi',
+    tags: [TAG.food, TAG.offset],
+    summary: T(
+      'Tabaka e bardhë me mëngë të printuar. Kur ndryshon menuja, ndërrohet vetëm mënga.',
+      'A white tray with a printed sleeve. When the menu changes, only the sleeve does.',
+    ),
+    image: '/images/p/kuti-sushi.webp',
+    featured: false,
+  },
+  {
+    id: 'ex-gota',
+    title: T('Mbajtëse për dy gota', 'Carrier for two cups'),
+    productId: 'p-mbajtese-gotash',
+    tags: [TAG.food, TAG.kraft],
+    summary: T(
+      'Karton kraft me ilustrim në një ngjyrë, i palosur nga një fletë e vetme, pa ngjitës.',
+      'Kraft board with a one-colour illustration, folded from a single sheet with no glue.',
+    ),
+    image: '/images/p/mbajtese-gotash.webp',
+    featured: false,
+  },
+  {
+    id: 'ex-detergjent',
+    title: T('Etiketë për bidonë 1 litër', 'Label for a 1-litre bottle'),
+    productId: 'p-etiketa-detergjent',
+    tags: [TAG.labels, TAG.flexo],
+    summary: T(
+      'PP i bardhë që duron ujin dhe detergjentin, i printuar në flexo me tharje LED UV.',
+      'White PP that stands up to water and detergent, printed on flexo with LED UV curing.',
+    ),
+    image: '/images/p/etiketa-detergjent.webp',
+    featured: false,
+  },
+  {
+    id: 'ex-mailer',
+    title: T('Kuti postare, e printuar edhe brenda', 'Mailer box, printed inside too'),
+    productId: 'p-kuti-dhurate',
     tags: [TAG.box, TAG.ecommerce, TAG.digital],
     summary: T(
-      'Kuti postare në mikrovalë E, të printuara brenda dhe jashtë në digjital — tirazhe të shkurtra për koleksione sezonale.',
-      'E-flute mailer boxes digitally printed inside and out — short runs for seasonal collections.',
+      'Mikrovalë E me printim brenda dhe jashtë. Në digjital mund ta ndryshoni dizajnin për çdo sezon.',
+      'E-flute, printed inside and out. Printed digitally, the design can change with every season.',
     ),
     image: '/images/p/kuti-dhurate-mailer.webp',
     featured: false,
   },
   {
-    id: 'pr-9',
-    title: T('Piceri — kuti pice', 'Pizzeria — pizza boxes'),
-    location: 'Mitrovicë',
-    year: 2024,
+    id: 'ex-pice',
+    title: T('Kuti pice tetëkëndore', 'Octagonal pizza box'),
+    productId: 'p-kuti-pice',
     tags: [TAG.food, TAG.flexo],
     summary: T(
-      'Kuti pice tetëkëndore në karton të valëzuar, me printim të plotë në dy ngjyra dhe barrierë ndaj yndyrës.',
-      'Octagonal pizza boxes in corrugated board, with full two-colour print and a grease barrier.',
+      'Karton i valëzuar me dy ngjyra në gjithë kapakun dhe barrierë ndaj yndyrës.',
+      'Corrugated board with two colours across the whole lid and a grease barrier.',
     ),
     image: '/images/p/kuti-pice.webp',
     featured: false,
   },
   {
-    id: 'pr-10',
-    title: T('Butik — qese premium me litar', 'Boutique — premium rope-handle bags'),
-    location: 'Prishtinë',
-    year: 2024,
-    tags: [TAG.bags, TAG.offset],
+    id: 'ex-katalog',
+    title: T('Katalog me kopertinë mat', 'Catalogue with a matte cover'),
+    productId: 'p-katalog',
+    tags: [TAG.print, TAG.offset],
     summary: T(
-      'Qese për një butik: art letër 170 g me laminim mat, logo e madhe në një ngjyrë dhe dorezë pambuku.',
-      'Bags for a boutique: 170 gsm art paper with matte lamination, a large one-colour logo and cotton rope handles.',
+      'Offset me lidhje të ngjitur, kopertinë me laminim mat dhe titull që shkëlqen me llak UV.',
+      'Offset, perfect-bound, with a matte laminated cover and a title that shines with spot UV.',
     ),
-    image: '/images/p/qese-premium-litar.webp',
+    image: '/images/p/katalog.webp',
     featured: false,
   },
 ];

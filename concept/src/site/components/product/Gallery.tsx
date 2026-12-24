@@ -67,14 +67,14 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
         </div>
 
         {/* overlay controls */}
-        <span className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1 text-[12px] font-semibold tabular-nums text-white backdrop-blur">
+        <span className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-ink/70 px-3 py-1 text-[12px] font-semibold tabular-nums text-white">
           {index + 1} / {list.length}
         </span>
         <button
           type="button"
           onClick={() => setLightbox(true)}
           aria-label={t('zoom')}
-          className="absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink shadow-sm backdrop-blur transition hover:scale-105 hover:bg-white"
+          className="absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink shadow-sm transition hover:scale-105 hover:bg-white"
         >
           <Expand className="h-4 w-4" />
         </button>
@@ -84,7 +84,7 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
               type="button"
               onClick={() => go(index - 1)}
               aria-label={t('prev')}
-              className="absolute left-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-sm backdrop-blur transition hover:bg-white group-hover/gal:opacity-100 lg:grid"
+              className="absolute left-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-sm transition hover:bg-white group-hover/gal:opacity-100 lg:grid"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -92,7 +92,7 @@ export function Gallery({ images, alt, className }: { images: string[]; alt: str
               type="button"
               onClick={() => go(index + 1)}
               aria-label={t('next')}
-              className="absolute right-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-sm backdrop-blur transition hover:bg-white group-hover/gal:opacity-100 lg:grid"
+              className="absolute right-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-sm transition hover:bg-white group-hover/gal:opacity-100 lg:grid"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -182,10 +182,10 @@ function Lightbox({ open, onClose, images, index, onIndex, alt }: { open: boolea
           </AnimatePresence>
           {n > 1 && (
             <>
-              <button type="button" onClick={() => step(-1)} aria-label={t('prev')} className="absolute left-3 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition hover:bg-white hover:text-ink sm:left-6">
+              <button type="button" onClick={() => step(-1)} aria-label={t('prev')} className="absolute left-3 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-ink sm:left-6">
                 <ChevronLeft className="h-6 w-6" />
               </button>
-              <button type="button" onClick={() => step(1)} aria-label={t('next')} className="absolute right-3 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition hover:bg-white hover:text-ink sm:right-6">
+              <button type="button" onClick={() => step(1)} aria-label={t('next')} className="absolute right-3 top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-ink sm:right-6">
                 <ChevronRight className="h-6 w-6" />
               </button>
             </>

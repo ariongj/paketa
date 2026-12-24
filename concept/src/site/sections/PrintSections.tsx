@@ -1,15 +1,15 @@
 // Print-industry homepage sections: industries served, production technology, partner / equipment logos.
-import { useState } from 'react';
-import { Link } from 'react-router';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { Accent, Img, Reveal } from '@/components/ui/misc';
+import { useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { Accent, Reveal } from '@/components/ui/misc';
 import { ButtonLink } from '@/components/ui/Button';
 import { SectionHeading } from '@/site/components/SectionHeading';
+import { Place } from '@/site/components/Place';
+import { TechExplorer } from '@/site/components/company/TechExplorer';
 import { useDict, useL } from '@/i18n';
-import { cn } from '@/lib/utils';
-import { H, ScrollArrows, pad, trackCls, useScroller, type DataOf } from './HomeSections';
-import { DielineTexture, CornerTicks, CropMarks, RegMark } from './motifs';
+import { cn, thumb } from '@/lib/utils';
+import { H, type DataOf } from './HomeSections';
+import { RegMark } from './motifs';
 
 /** "points" is stored as one bullet per line. */
 const lines = (s: string) =>
@@ -25,14 +25,25 @@ export function IndustriesSection({ data }: { data: DataOf<'industries'> }) {
   const l = useL();
   const h = useDict(H);
   const [active, setActive] = useState(0);
-  const { ref, by } = useScroller();
+  const tabs = useRef<HTMLDivElement>(null);
   const items = data.items;
   if (!items.length) return null;
   const idx = Math.min(active, items.length - 1);
   const cur = items[idx];
+  const pick = (i: number) => {
+    setActive(i);
+    const box = tabs.current;
+    const el = box?.children[i] as HTMLElement | undefined;
+    if (box && el) box.scrollTo({ left: el.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' });
+  };
+  // fetch the next picture while the pointer is on its way to the tab
+  const warm = (src: string) => {
+    const img = new Image();
+    img.src = window.innerWidth < 1000 ? thumb(src) : src;
+  };
 
   return (
-    <section className="bg-white py-24 sm:py-28">
+    <section className="bg-white py-16 sm:py-24">
       <div className="container-x">
         <Reveal>
           <SectionHeading
@@ -40,109 +51,46 @@ export function IndustriesSection({ data }: { data: DataOf<'industries'> }) {
             title={l(data.title)}
             subtitle={l(data.subtitle)}
             action={
-              <div className="flex items-center gap-3">
-                <ScrollArrows by={by} className="lg:hidden" />
-                <ButtonLink to="/industrite" variant="outline" iconRight={<ArrowRight className="h-4 w-4" />} className="max-sm:hidden">
-                  {h('allIndustries')}
-                </ButtonLink>
-              </div>
+              <ButtonLink to="/industrite" variant="outline" iconRight={<ArrowRight className="h-4 w-4" />} className="max-sm:hidden">
+                {h('allIndustries')}
+              </ButtonLink>
             }
           />
         </Reveal>
-
-        {/* Desktop: list + detail panel */}
-        <div className="mt-14 hidden gap-10 lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] xl:gap-14">
-          <ul className="border-t border-line" role="tablist" aria-orientation="vertical">
-            {items.map((it, i) => {
-              const on = i === idx;
-              return (
-                <li key={i}>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={on}
-                    onMouseEnter={() => setActive(i)}
-                    onFocus={() => setActive(i)}
-                    onClick={() => setActive(i)}
-                    className="group relative flex w-full items-center gap-5 border-b border-line py-6 text-left"
-                  >
-                    <span className={cn('absolute -left-px bottom-[-1px] h-[2px] bg-brand-600 transition-all duration-500', on ? 'w-full' : 'w-0')} />
-                    <span className={cn('mono w-7 shrink-0 text-[12px] tabular-nums transition-colors', on ? 'text-brand-600' : 'text-muted/60')}>{pad(i + 1)}</span>
-                    <span className={cn('display flex-1 text-[26px] leading-tight transition-colors xl:text-[30px]', on ? 'text-ink' : 'text-ink/35 group-hover:text-ink/65')}>{l(it.title)}</span>
-                    <ArrowRight className={cn('h-5 w-5 shrink-0 transition-all duration-300', on ? 'translate-x-0 text-brand-600 opacity-100' : '-translate-x-2 text-ink/30 opacity-0')} />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="relative min-h-[480px] overflow-hidden rounded-3xl bg-paper ring-1 ring-line">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="grid h-full grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
-              >
-                <div className="relative overflow-hidden bg-white">
-                  {cur.image && <Img src={cur.image} alt={l(cur.title)} className="absolute inset-0 h-full w-full object-cover" />}
-                  <CornerTicks className="text-white/90" />
-                </div>
-                <div className="flex flex-col p-8 xl:p-10">
-                  <div className="mono text-[11px] uppercase tracking-[0.16em] text-muted">
-                    {pad(idx + 1)} / {pad(items.length)}
-                  </div>
-                  <h3 className="display mt-3 text-[30px] leading-[1.05] text-ink">{l(cur.title)}</h3>
-                  <ul className="mt-6 divide-y divide-line border-y border-line">
-                    {lines(l(cur.points)).map((p, k) => (
-                      <li key={k} className="flex items-baseline gap-3 py-2.5 text-[14.5px] leading-snug text-ink-soft">
-                        <span className="mono w-5 shrink-0 text-[10.5px] text-brand-600">{pad(k + 1)}</span>
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                  {cur.href && (
-                    <Link to={cur.href} className="group mt-auto inline-flex items-center gap-2 pt-7 text-[14.5px] font-semibold text-ink">
-                      <span className="link-u">{h('viewIndustry')}</span>
-                      <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-white transition-colors group-hover:bg-brand-600">
-                        <ArrowUpRight className="h-4 w-4" />
-                      </span>
-                    </Link>
-                  )}
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {/* Mobile / tablet: swipeable cards */}
-        <div ref={ref} className={cn(trackCls, 'mt-10 lg:hidden')}>
+        <div ref={tabs} role="group" aria-label={l(data.eyebrow)} className="no-scrollbar relative -mx-4 mt-8 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:mt-10 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0">
           {items.map((it, i) => (
-            <article key={i} className="flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-paper ring-1 ring-line sm:w-[46%]">
-              <div className="relative aspect-[16/10] overflow-hidden bg-white">
-                {it.image && <Img src={it.image} small alt="" className="h-full w-full object-cover" />}
-                <span className="mono absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10.5px] text-ink">{pad(i + 1)}</span>
-              </div>
-              <div className="flex flex-1 flex-col p-5">
-                <h3 className="display text-[23px] leading-tight text-ink">{l(it.title)}</h3>
-                <ul className="mt-4 space-y-2">
-                  {lines(l(it.points)).map((p, k) => (
-                    <li key={k} className="flex items-baseline gap-2.5 text-[14px] leading-snug text-ink-soft">
-                      <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-brand-600" />
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-                {it.href && (
-                  <Link to={it.href} className="mt-auto inline-flex items-center gap-1.5 pt-5 text-[14px] font-semibold text-ink">
-                    {h('viewIndustry')} <ArrowRight className="h-4 w-4" />
-                  </Link>
-                )}
-              </div>
-            </article>
+            <button
+              key={i}
+              type="button"
+              aria-pressed={i === idx}
+              onPointerEnter={() => it.image && warm(it.image)}
+              onClick={() => pick(i)}
+              className={cn(
+                'h-11 shrink-0 rounded-full border px-5 text-[14.5px] font-semibold transition-colors',
+                i === idx ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink-soft hover:border-ink/40 hover:text-ink',
+              )}
+            >
+              {l(it.title)}
+            </button>
           ))}
+        </div>
+        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-center lg:gap-10 xl:gap-14">
+          {cur.image && <Place image={cur.image} alt={l(cur.title)} className="max-sm:rounded-2xl" />}
+          <div key={idx} className="animate-fade-in">
+            <h3 className="display text-[28px] leading-[1.05] text-ink sm:text-[34px]">{l(cur.title)}</h3>
+            <ul className="mt-5 border-t border-line">
+              {lines(l(cur.points)).map((p, k) => (
+                <li key={k} className={cn('border-b border-line py-2.5 text-[15px] leading-snug text-ink-soft', k > 3 && 'max-lg:hidden')}>
+                  {p}
+                </li>
+              ))}
+            </ul>
+            {cur.href && (
+              <ButtonLink to={cur.href} variant="dark" className="mt-6" iconRight={<ArrowRight className="h-4 w-4" />}>
+                {h('viewIndustry')}
+              </ButtonLink>
+            )}
+          </div>
         </div>
       </div>
     </section>
@@ -155,56 +103,34 @@ export function IndustriesSection({ data }: { data: DataOf<'industries'> }) {
 export function TechnologySection({ data }: { data: DataOf<'technology'> }) {
   const l = useL();
   const h = useDict(H);
+  const [at, setAt] = useState(0);
+  if (!data.items.length) return null;
   return (
-    <section className="relative isolate overflow-hidden bg-ink py-24 text-white sm:py-28">
-      <DielineTexture id="shop-tech-dieline" />
-      <div className="pointer-events-none absolute -right-40 top-10 -z-10 h-[520px] w-[520px] rounded-full bg-brand-600/20 blur-[140px]" />
-      <div className="container-x relative grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 xl:gap-24">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <Reveal>
+    <section className="bg-ink py-16 text-white sm:py-24">
+      <div className="container-x">
+        <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
             <div className="mono flex items-center gap-2.5 text-[11.5px] uppercase tracking-[0.18em] text-brand-300">
               <RegMark className="h-4 w-4" /> {l(data.eyebrow)}
             </div>
-            <h2 className="display mt-4 text-[38px] leading-[1.02] sm:text-[52px]">
+            <h2 className="display mt-4 text-[34px] leading-[1.02] sm:text-[52px]">
               <Accent text={l(data.title)} accentClassName="text-brand-400" />
             </h2>
-            {l(data.text) && <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-white/65">{l(data.text)}</p>}
-            <ButtonLink to="/teknologjia" variant="outlineLight" className="mt-8" iconRight={<ArrowRight className="h-4 w-4" />}>
-              {h('learnMore')}
-            </ButtonLink>
-          </Reveal>
-          {data.image && (
-            <Reveal delay={120} className="mt-12">
-              <div className="mx-3 sm:mx-0 sm:max-w-[460px]">
-                <div className="relative">
-                  <CropMarks tone="light" gap={9} len={16} />
-                  <div className="aspect-[4/5] overflow-hidden rounded-3xl bg-ink-soft">
-                    <Img src={data.image} alt={h('factory')} className="h-full w-full object-cover" />
-                  </div>
-                </div>
-                <div className="mono mt-4 text-[10.5px] uppercase tracking-[0.16em] text-white/40">{h('factory')}</div>
-              </div>
-            </Reveal>
-          )}
+            {l(data.text) && <p className="mt-4 text-[16px] leading-relaxed text-white/65">{l(data.text)}</p>}
+          </div>
+          <ButtonLink to="/teknologjia" variant="outlineLight" className="self-start md:self-auto" iconRight={<ArrowRight className="h-4 w-4" />}>
+            {h('learnMore')}
+          </ButtonLink>
+        </Reveal>
+        <div className="mt-10 sm:mt-14">
+          <TechExplorer
+            tone="dark"
+            active={at}
+            onPick={setAt}
+            image={data.image}
+            items={data.items.map((it, i) => ({ key: String(i), title: l(it.title), text: l(it.text), scene: it.scene }))}
+          />
         </div>
-
-        <ol className="grid self-start border-t border-white/10 sm:grid-cols-2">
-          {data.items.map((it, i) => (
-            <Reveal
-              as="li"
-              key={i}
-              delay={(i % 2) * 90}
-              className={cn('border-b border-white/10 py-8 sm:py-9', i % 2 === 0 ? 'sm:border-r sm:pr-8' : 'sm:pl-8')}
-            >
-              <div className="flex items-center gap-3">
-                <span className="mono text-[12px] tabular-nums text-brand-300">{pad(i + 1)}</span>
-                <span className="h-px flex-1 bg-white/10" />
-              </div>
-              <h3 className="mt-5 text-[18px] font-semibold leading-snug tracking-[-0.01em] text-white">{l(it.title)}</h3>
-              {l(it.text) && <p className="mt-2.5 text-[14.5px] leading-relaxed text-white/60">{l(it.text)}</p>}
-            </Reveal>
-          ))}
-        </ol>
       </div>
     </section>
   );

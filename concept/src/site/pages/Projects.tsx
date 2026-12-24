@@ -1,90 +1,69 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { ArrowRight, FolderOpen, Maximize2 } from 'lucide-react';
-import type { Project } from '@/lib/types';
+import { ArrowRight, FolderOpen } from 'lucide-react';
+import type { Product, Project } from '@/lib/types';
 import { Accent, EmptyState, Img, Reveal } from '@/components/ui/misc';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
 import { usePageTitle } from '@/site/layout/SiteLayout';
 import { C, CtaBand } from '@/site/components/company/Blocks';
 import { ProjectLightbox } from '@/site/components/company/ProjectLightbox';
-import { CmykBar, CropMarks, Eyebrow } from '@/site/components/company/Print';
-import { pad2, QUOTE_HREF } from '@/site/components/company/data';
-import { INDUSTRIES } from '@/site/components/industries/data';
+import { CmykBar, Eyebrow } from '@/site/components/company/Print';
+import { QUOTE_HREF } from '@/site/components/company/data';
+import { Price } from '@/site/components/Price';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useDb } from '@/store/db';
+import { useActiveProducts } from '@/store/hooks';
+import { byShowcase, placeOf } from '@/lib/projects';
 import { cn, slugify } from '@/lib/utils';
 
 const T = defineDict({
   sq: {
-    eyebrow: 'Projektet',
-    title: 'Punë që *flasin vetë*',
-    lead: 'Një përzgjedhje paketimesh, etiketash dhe materialesh të printuara në fabrikën tonë — nga kutitë për restorante te etiketat premium dhe katalogët e markave.',
-    industries: 'Sipas industrisë',
+    eyebrow: 'Shembuj',
+    title: 'Zgjidhni një *pikënisje*',
+    lead: 'Shembuj me materialin, printimin dhe mbarimin e secilit. Hapni njërin, shihni çmimin dhe ndryshojeni me dizajnin tuaj.',
     filter: 'Filtro sipas llojit të punës',
     all: 'Të gjitha',
-    showing: '{n} nga {total} projekte',
-    view: 'Hap rastin',
-    emptyTitle: 'Portofoli po përditësohet',
-    emptyText: 'Projektet e reja publikohen së shpejti. Ndërkohë, na kërkoni mostra ose shembuj të ngjashëm.',
-    emptyTagTitle: 'Nuk ka projekte me këtë etiketë',
-    emptyTagText: 'Zgjidhni një kategori tjetër ose shikoni të gjitha projektet.',
+    showing: '{n} nga {total}',
+    view: 'Hap',
+    emptyTitle: 'Ende nuk ka shembuj',
+    emptyText: 'Na tregoni produktin tuaj dhe ju dërgojmë mostra të ngjashme.',
+    emptyTagTitle: 'Asgjë me këtë etiketë',
+    emptyTagText: 'Zgjidhni një etiketë tjetër ose shihni të gjithë shembujt.',
     showAll: 'Shfaq të gjitha',
-    featured: 'I veçuar',
   },
   en: {
-    eyebrow: 'Projects',
-    title: 'Work that *speaks for itself*',
-    lead: 'A selection of packaging, labels and print produced in our factory — from restaurant boxes to premium labels and brand catalogues.',
-    industries: 'By industry',
+    eyebrow: 'Examples',
+    title: 'Pick a *starting point*',
+    lead: 'Examples with the material, printing and finish of each one. Open one, see the price and change it to your own design.',
     filter: 'Filter by type of work',
     all: 'All',
-    showing: '{n} of {total} projects',
-    view: 'Open case study',
-    emptyTitle: 'Portfolio being updated',
-    emptyText: 'New projects are published soon. In the meantime, ask us for samples or similar examples.',
-    emptyTagTitle: 'No projects with this tag',
-    emptyTagText: 'Pick another category or see all projects.',
+    showing: '{n} of {total}',
+    view: 'Open',
+    emptyTitle: 'No examples yet',
+    emptyText: 'Tell us about your product and we will send similar samples.',
+    emptyTagTitle: 'Nothing with this tag',
+    emptyTagText: 'Choose another tag or see all the examples.',
     showAll: 'Show all',
-    featured: 'Featured',
   },
 });
 
 const tagKey = (tg: { sq: string }) => slugify(tg.sq);
 
-function ProjectTile({ p, n, big, onOpen }: { p: Project; n: number; big?: boolean; onOpen: () => void }) {
+function ProjectTile({ p, big, product, onOpen }: { p: Project; big?: boolean; product?: Product; onOpen: () => void }) {
   const t = useDict(T);
   const l = useL();
+  const place = placeOf(p);
   return (
-    <button type="button" onClick={onOpen} className="group relative flex h-full w-full flex-col text-left" aria-label={`${t('view')}: ${l(p.title)}`}>
-      <div className="relative flex-1">
-        <CropMarks className="opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-        <div className={cn('relative h-full overflow-hidden rounded-2xl bg-sand ring-1 ring-line/60', big ? 'aspect-[4/3] lg:aspect-auto' : 'aspect-square')}>
-          <Img src={p.image} small={!big} alt={l(p.title)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-          <span className="absolute left-3 top-3 rounded-md bg-white/95 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink shadow-sm">{pad2(n)}</span>
-          {p.featured && big && <span className="absolute right-3 top-3 rounded-md bg-brand-600 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white">{t('featured')}</span>}
-          <span className="absolute bottom-4 left-4 inline-flex translate-y-2 items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold text-ink opacity-0 shadow-lg transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-            <Maximize2 className="h-3.5 w-3.5" /> {t('view')}
-          </span>
-        </div>
-      </div>
-      <div className="pt-4">
-        <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">
-          {p.location} · {p.year}
-        </div>
-        <h3 className={cn('mt-1.5 font-semibold leading-snug text-ink transition-colors group-hover:text-brand-700', big ? 'text-[22px] sm:text-[26px]' : 'text-[17px]')}>{l(p.title)}</h3>
-        {p.tags.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {p.tags.slice(0, 3).map((tg, i) => (
-              <span key={i} className="rounded-full bg-sand px-2.5 py-0.5 text-[12px] font-medium text-ink-soft">
-                {l(tg)}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
+    <button type="button" onClick={onOpen} className="group flex h-full w-full flex-col text-left" aria-label={`${t('view')}: ${l(p.title)}`}>
+      <span className={cn('relative block w-full overflow-hidden rounded-2xl bg-sand', big ? 'aspect-square lg:aspect-auto lg:flex-1' : 'aspect-square')}>
+        <Img src={p.image} small={!big} alt={l(p.title)} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]" />
+      </span>
+      <span className="block pt-3.5">
+        <span className={cn('block font-semibold leading-snug text-ink transition-colors group-hover:text-brand-700', big ? 'text-[15.5px] sm:text-[17px] lg:text-[24px]' : 'text-[15.5px] sm:text-[17px]')}>{l(p.title)}</span>
+        {place ? <span className="mt-1 block text-[13.5px] text-muted">{place}</span> : product && <Price product={product} size="sm" vat={false} className="mt-0.5" />}
+      </span>
     </button>
   );
 }
@@ -95,12 +74,12 @@ export default function Projects() {
   const tc = useDict(C);
   const l = useL();
   const raw = useDb((s) => s.projects);
+  const products = useActiveProducts();
   const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState<number | null>(null);
   usePageTitle(ts('nav_projects'));
 
-  // Featured first, then newest
-  const projects = useMemo(() => [...raw].sort((a, b) => Number(b.featured) - Number(a.featured) || b.year - a.year), [raw]);
+  const projects = useMemo(() => [...raw].sort(byShowcase), [raw]);
 
   const tags = useMemo(() => {
     const map = new Map<string, { key: string; label: Project['tags'][number]; n: number }>();
@@ -122,9 +101,9 @@ export default function Projects() {
   return (
     <>
       <section className="relative overflow-hidden border-b border-line bg-paper">
-        <div className="container-x pb-12 pt-10 sm:pb-16 sm:pt-14">
+        <div className="container-x pb-10 pt-8 sm:pb-14 sm:pt-12">
           <Breadcrumbs items={[{ label: ts('nav_projects') }]} />
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+          <div className="mt-8">
             <div className="animate-fade-up">
               <Eyebrow>{t('eyebrow')}</Eyebrow>
               <h1 className="display mt-5 text-[44px] leading-[1.0] text-ink sm:text-[66px]">
@@ -132,22 +111,12 @@ export default function Projects() {
               </h1>
               <p className="mt-6 max-w-xl text-[17px] leading-[1.7] text-ink-soft">{t('lead')}</p>
             </div>
-            <div className="animate-fade-up [animation-delay:100ms]">
-              <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted">{t('industries')}</div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {INDUSTRIES.map((ind) => (
-                  <ButtonLink key={ind.slug} to={`/industrite/${ind.slug}`} variant="outline" size="sm">
-                    {l(ind.name)}
-                  </ButtonLink>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
         <CmykBar className="absolute inset-x-0 bottom-0" />
       </section>
 
-      <section className="py-12 sm:py-16">
+      <section className="py-8 sm:py-12">
         <div className="container-x">
           {tags.length > 1 && (
             <div className="flex flex-col gap-4 border-b border-line pb-6 md:flex-row md:items-center md:justify-between">
@@ -198,10 +167,10 @@ export default function Projects() {
               }
             />
           ) : (
-            <div key={active || 'all'} className="mt-10 grid animate-fade-up grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            <div key={active || 'all'} className="mt-10 grid animate-fade-up grid-cols-2 gap-x-3.5 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3">
               {list.map((p, i) => (
-                <Reveal key={p.id} delay={(i % 3) * 70} className={cn('h-full', bigFirst && i === 0 && 'sm:col-span-2 lg:row-span-2')}>
-                  <ProjectTile p={p} n={i + 1} big={bigFirst && i === 0} onOpen={() => setOpen(i)} />
+                <Reveal key={p.id} delay={(i % 3) * 70} className={cn('h-full', bigFirst && i === 0 && 'lg:col-span-2 lg:row-span-2')}>
+                  <ProjectTile p={p} big={bigFirst && i === 0} product={products.find((x) => x.id === p.productId)} onOpen={() => setOpen(i)} />
                 </Reveal>
               ))}
             </div>
@@ -211,7 +180,7 @@ export default function Projects() {
 
       <ProjectLightbox projects={list} index={open ?? 0} open={open !== null} onClose={() => setOpen(null)} onIndex={setOpen} />
 
-      <CtaBand image="/images/p/qese-premium-litar.webp" />
+      <CtaBand image="/images/vend/banjo.webp" />
     </>
   );
 }

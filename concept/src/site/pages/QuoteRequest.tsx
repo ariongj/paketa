@@ -135,9 +135,9 @@ export default function QuoteRequest() {
       <section className="relative isolate overflow-hidden bg-ink text-paper">
         <DielineTexture />
         <div className="pointer-events-none absolute -right-32 -top-32 -z-10 h-96 w-96 rounded-full bg-brand-600/35 blur-[120px]" />
-        <div className="container-x relative pb-12 pt-7 sm:pb-16 sm:pt-9">
+        <div className="container-x relative pb-8 pt-6 sm:pb-14 sm:pt-9">
           <Breadcrumbs tone="light" items={[{ label: t('pageTitle') }]} />
-          <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="mt-7 grid gap-6 sm:mt-10 lg:grid-cols-[1fr_auto] lg:items-end">
             <div className="max-w-2xl animate-fade-up">
               <Eyebrow tone="light">{t('eyebrow')}</Eyebrow>
               <h1 className="display mt-4 text-[40px] leading-[1.02] text-white sm:text-[60px]">
@@ -145,7 +145,7 @@ export default function QuoteRequest() {
               </h1>
               {!done && <p className="mt-4 text-[16px] leading-relaxed text-paper/65 sm:text-[17px]">{t('subtitle')}</p>}
             </div>
-            <ul className="flex flex-col gap-2.5 animate-fade-up [animation-delay:120ms]">
+            <ul className="flex flex-col gap-2.5 animate-fade-up [animation-delay:120ms] max-lg:hidden">
               {[
                 { icon: Timer, text: t('promise1') },
                 { icon: FileCheck2, text: t('promise2') },
@@ -251,7 +251,7 @@ export default function QuoteRequest() {
               </div>
             </div>
 
-            <aside className="lg:sticky lg:top-[100px]">
+            <aside className={cn('lg:sticky lg:top-[100px]', !form.kind && 'max-lg:hidden')}>
               <SummaryCard form={form} kindLabel={product ? l(product.name) : undefined} />
             </aside>
           </div>

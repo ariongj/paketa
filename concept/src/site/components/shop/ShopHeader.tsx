@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { ArrowUpRight, Clock, FileText, Layers, LayoutGrid, Tag } from 'lucide-react';
+import { Clock, FileText, Layers, LayoutGrid, Tag } from 'lucide-react';
 import type { Category, Product } from '@/lib/types';
 import { Accent, Img } from '@/components/ui/misc';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
@@ -53,7 +53,7 @@ export function CategoryBanner({ category, products }: { category: Category; pro
   return (
     <section className="relative overflow-hidden border-b border-line bg-paper">
       <CmykBar className="opacity-80" />
-      <div className="container-x pb-10 pt-6 sm:pb-14 sm:pt-8">
+      <div className="container-x pb-8 pt-6 sm:pb-12 sm:pt-8">
         <Breadcrumbs items={[{ label: ts('nav_products'), to: '/produktet' }, { label: l(category.name) }]} />
         <div className={cn('mt-8 grid items-center gap-10 lg:gap-14', banner ? 'lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]' : 'lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]')}>
           <div className="animate-fade-up">
@@ -102,58 +102,19 @@ export function CategoryBanner({ category, products }: { category: Category; pro
 /* ------------------------------------------------------------------ */
 /* All-products header                                                  */
 /* ------------------------------------------------------------------ */
-export function AllHeader({ products, categories, params }: { products: Product[]; categories: Category[]; params: URLSearchParams }) {
+export function AllHeader() {
   const t = useDict(T);
   const ts = useDict(site);
-  const l = useL();
-
   return (
-    <section className="relative overflow-hidden border-b border-line bg-paper">
+    <section className="bg-paper">
       <CmykBar className="opacity-80" />
-      <div className="container-x relative pb-10 pt-6 sm:pb-12 sm:pt-8">
+      <div className="container-x pb-5 pt-6 sm:pb-7 sm:pt-8">
         <Breadcrumbs items={[{ label: ts('nav_products') }]} />
-        <div className="mt-8 grid gap-8 animate-fade-up sm:mt-10 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
-            <Eyebrow>{t('catalog')}</Eyebrow>
-            <h1 className="display mt-4 text-[42px] leading-[1] text-ink sm:text-[64px]">
-              <Accent text={t('allTitle')} />
-            </h1>
-            <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-muted sm:text-[17px]">{t('allSubtitle')}</p>
-          </div>
-          <dl className="hidden gap-10 lg:flex">
-            {[
-              [String(products.length), t('statProducts')],
-              [String(categories.length), t('statCategories')],
-              [t('statProofValue'), t('statProof')],
-            ].map(([v, label]) => (
-              <div key={label} className="text-right">
-                <dt className="sr-only">{label}</dt>
-                <dd className="display text-[44px] leading-none text-ink">{v}</dd>
-                <dd className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">{label}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        {/* Category tiles */}
-        <div className="mt-10 hidden gap-3 sm:grid sm:grid-cols-3 lg:grid-cols-6">
-          {categories.map((c, i) => {
-            const n = products.filter((p) => p.categoryId === c.id).length;
-            return (
-              <Link key={c.id} to={shopHref(c.slug, params)} className="group relative block animate-fade-up overflow-hidden rounded-2xl bg-white ring-1 ring-line transition-shadow hover:shadow-[0_24px_50px_-30px_rgb(18_16_20/0.5)]" style={{ animationDelay: `${120 + i * 60}ms` }}>
-                <div className="relative aspect-square overflow-hidden">
-                  <Img src={c.image} small alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-110" />
-                  <span className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-sm transition-all duration-300 group-hover:opacity-100">
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </div>
-                <div className="flex items-baseline justify-between gap-2 px-3.5 py-3">
-                  <span className="truncate text-[14px] font-semibold leading-tight text-ink">{l(c.name)}</span>
-                  <span className="shrink-0 font-mono text-[10.5px] text-muted">{n}</span>
-                </div>
-              </Link>
-            );
-          })}
+        <div className="mt-7 grid animate-fade-up gap-x-16 gap-y-4 sm:mt-9 lg:grid-cols-[1.25fr_1fr] lg:items-end">
+          <h1 className="display text-[40px] leading-[1] text-ink sm:text-[62px]">
+            <Accent text={t('allTitle')} />
+          </h1>
+          <p className="max-w-xl text-[16px] leading-relaxed text-muted">{t('allSubtitle')}</p>
         </div>
       </div>
     </section>

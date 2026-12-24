@@ -12,7 +12,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   dark: 'bg-ink text-paper hover:bg-ink-soft',
   light: 'bg-white text-ink hover:bg-sand shadow-sm',
   outline: 'border border-ink/15 bg-white/40 text-ink hover:border-ink/35 hover:bg-white',
-  outlineLight: 'border border-white/45 text-white hover:bg-white/12 backdrop-blur-sm',
+  outlineLight: 'border border-white/45 text-white hover:bg-white/12',
   ghost: 'text-ink hover:bg-ink/[0.06]',
   danger: 'bg-red-600 text-white hover:bg-red-700',
   soft: 'bg-brand-50 text-brand-700 hover:bg-brand-100',

@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, ArrowUp, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, ArrowUp, ChevronDown, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 import { Logo } from '@/components/brand/Logo';
 import { InstagramIcon, FacebookIcon, WhatsAppIcon } from '@/components/brand/Social';
@@ -22,8 +22,6 @@ const F = defineDict({
     pay_cod: 'Para në dorëzim',
     vatNote: 'Çmimet pa TVSH · TVSH 18% në faturë',
     quote: 'Kërko ofertë',
-    artwork: 'Udhëzuesi i skedarëve',
-    slogan: 'Innovative Printing. Exceptional Packaging.',
     invalidEmail: 'Shkruani një e-mail të vlefshëm',
   },
   en: {
@@ -33,14 +31,28 @@ const F = defineDict({
     pay_cod: 'Cash on delivery',
     vatNote: 'Prices excl. VAT · 18% VAT on the invoice',
     quote: 'Get a quote',
-    artwork: 'Artwork guide',
-    slogan: 'Innovative Printing. Exceptional Packaging.',
     invalidEmail: 'Enter a valid e-mail',
   },
 });
 
 const headCls = 'mono mb-5 text-[10.5px] font-medium uppercase tracking-[0.18em] text-white/40';
 const linkCls = 'link-u text-white/75 transition-colors hover:text-white';
+
+/** A column: always open from tablet up, folded behind its heading on a phone. */
+function Fold({ title, heading, className, open: start = false, children }: { title: string; /** the heading as shown on wide screens, when it is more than text */ heading?: ReactNode; className?: string; open?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(start);
+  if (!title) return <div className={className}>{children}</div>;
+  return (
+    <div className={cn('max-sm:border-b max-sm:border-white/10', className)}>
+      <h3 className={cn(headCls, 'max-sm:hidden')}>{heading || title}</h3>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex h-14 w-full items-center justify-between text-left text-[16px] font-semibold text-white sm:hidden">
+        {title}
+        <ChevronDown className={cn('h-5 w-5 text-white/50 transition-transform duration-300', open && 'rotate-180')} />
+      </button>
+      <div className={cn('max-sm:pb-6', !open && 'max-sm:hidden')}>{children}</div>
+    </div>
+  );
+}
 
 export function Footer() {
   const t = useDict(site);
@@ -60,7 +72,7 @@ export function Footer() {
       <DielineTexture id="shop-footer-dieline" />
       <div className="container-x relative">
         {/* Newsletter */}
-        <div className="grid gap-8 border-b border-white/10 py-14 lg:grid-cols-2 lg:items-end">
+        <div className="grid gap-6 border-b border-white/10 py-10 sm:gap-8 sm:py-14 lg:grid-cols-2 lg:items-end">
           <div>
             <div className="mono flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-brand-300">
               <RegMark className="h-4 w-4" /> {f('newsEyebrow')}
@@ -100,11 +112,10 @@ export function Footer() {
         </div>
 
         {/* Columns */}
-        <div className="grid gap-x-8 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="sm:col-span-2 lg:col-span-4">
+        <div className="grid gap-x-8 py-8 sm:grid-cols-2 sm:gap-y-12 sm:py-14 lg:grid-cols-12">
+          <div className="max-sm:pb-6 sm:col-span-2 lg:col-span-4">
             <Logo tone="light" className="h-8" />
             <p className="mt-6 max-w-sm text-[14.5px] leading-relaxed text-white/60">{t('footerAbout')}</p>
-            <p className="mono mt-5 text-[10.5px] uppercase tracking-[0.16em] text-white/35">{f('slogan')}</p>
             <div className="mt-6 flex gap-2">
               {settings.instagram && (
                 <a href={`https://www.instagram.com/${settings.instagram}/`} target="_blank" rel="noreferrer" className={social} aria-label="Instagram">
@@ -126,8 +137,7 @@ export function Footer() {
 
           {menu.length ? <MenuColumns nodes={menu} /> : <DefaultColumns />}
 
-          <div className="lg:col-span-2">
-            <h3 className={headCls}>{t('footer_contact')}</h3>
+          <Fold title={t('footer_contact')} className="lg:col-span-2" open>
             <ul className="space-y-4 text-[14px] text-white/75">
               <li>
                 <a href={`tel:${settings.phone.replace(/\s/g, '')}`} className="flex gap-3 hover:text-white">
@@ -156,7 +166,7 @@ export function Footer() {
                 <span>{l(settings.hours)}</span>
               </li>
             </ul>
-          </div>
+          </Fold>
         </div>
 
         {/* Payments */}
@@ -227,18 +237,18 @@ function MenuColumns({ nodes }: { nodes: NavNode[] }) {
   return (
     <>
       {groups.map((g) => (
-        <div key={g.id} className="lg:col-span-2">
-          {g.heading && (
-            <h3 className={headCls}>
-              {g.to ? (
-                <FooterLink node={g} className="transition-colors hover:text-white/80">
-                  {g.heading}
-                </FooterLink>
-              ) : (
-                g.heading
-              )}
-            </h3>
-          )}
+        <Fold
+          key={g.id}
+          title={g.heading}
+          className="lg:col-span-2"
+          heading={
+            g.to && (
+              <FooterLink node={g} className="transition-colors hover:text-white/80">
+                {g.heading}
+              </FooterLink>
+            )
+          }
+        >
           <ul className={cn('space-y-3 text-[14px]', !g.heading && 'lg:pt-[34px]')}>
             {g.links.map((n) => (
               <li key={n.id}>
@@ -248,7 +258,7 @@ function MenuColumns({ nodes }: { nodes: NavNode[] }) {
               </li>
             ))}
           </ul>
-        </div>
+        </Fold>
       ))}
       {Array.from({ length: Math.max(0, 3 - groups.length) }, (_, i) => (
         <div key={`pad-${i}`} className="hidden lg:col-span-2 lg:block" />
@@ -276,8 +286,7 @@ function DefaultColumns() {
   ];
   return (
     <>
-      <div className="lg:col-span-2">
-        <h3 className={headCls}>{t('footer_shop')}</h3>
+      <Fold title={t('footer_shop')} className="lg:col-span-2">
         <ul className="space-y-3 text-[14px]">
           {cats.map((c) => (
             <li key={c.id}>
@@ -292,10 +301,9 @@ function DefaultColumns() {
             </Link>
           </li>
         </ul>
-      </div>
+      </Fold>
 
-      <div className="lg:col-span-2">
-        <h3 className={headCls}>{t('footer_company')}</h3>
+      <Fold title={t('footer_company')} className="lg:col-span-2">
         <ul className="space-y-3 text-[14px]">
           {company.map(([to, label]) => (
             <li key={to}>
@@ -305,10 +313,9 @@ function DefaultColumns() {
             </li>
           ))}
         </ul>
-      </div>
+      </Fold>
 
-      <div className="lg:col-span-2">
-        <h3 className={headCls}>{t('footer_help')}</h3>
+      <Fold title={t('footer_help')} className="lg:col-span-2">
         <ul className="space-y-3 text-[14px]">
           {pages.map((p) => (
             <li key={p.id}>
@@ -318,7 +325,7 @@ function DefaultColumns() {
             </li>
           ))}
         </ul>
-      </div>
+      </Fold>
     </>
   );
 }

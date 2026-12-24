@@ -383,8 +383,11 @@ export interface Post {
 export interface Project {
   id: string;
   title: L10n;
-  location: string;
-  year: number;
+  /** Only for finished jobs; an entry without place and year is shown as an example */
+  location?: string;
+  year?: number;
+  /** The product a visitor can build from this example */
+  productId?: string;
   tags: L10n[];
   summary: L10n;
   image: string;
@@ -434,9 +437,16 @@ export type HomeSection =
   /** industries served — `points` holds one bullet per line */
   | { id: string; type: 'industries'; enabled: boolean; data: { eyebrow: L10n; title: L10n; subtitle: L10n; items: { title: L10n; points: L10n; image: string; href: string }[] } }
   /** production technology (machines / processes) */
-  | { id: string; type: 'technology'; enabled: boolean; data: { eyebrow: L10n; title: L10n; text: L10n; image: string; items: { title: L10n; text: L10n }[] } }
+  | { id: string; type: 'technology'; enabled: boolean; data: { eyebrow: L10n; title: L10n; text: L10n; image: string; items: TechnologyItem[] } }
   /** partner / equipment brands strip */
   | { id: string; type: 'logos'; enabled: boolean; data: { title: L10n; logos: { name: string; image: string }[] } };
+
+/** `scene` picks the moving drawing (see TechScene) */
+export interface TechnologyItem {
+  title: L10n;
+  text: L10n;
+  scene?: string;
+}
 
 export type HomeSectionType = HomeSection['type'];
 

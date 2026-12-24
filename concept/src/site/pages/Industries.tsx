@@ -1,54 +1,42 @@
 // Industries we serve: /industrite (overview) and /industrite/:slug (detail).
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { ArrowRight, ArrowUpRight, Check, SearchX } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, SearchX } from 'lucide-react';
 import { Accent, Img, Reveal } from '@/components/ui/misc';
 import { ButtonLink } from '@/components/ui/Button';
 import { Breadcrumbs } from '@/site/components/SectionHeading';
+import { Place } from '@/site/components/Place';
 import { ProductCard } from '@/site/components/ProductCard';
 import { usePageTitle } from '@/site/layout/SiteLayout';
-import { C, CtaBand, Heading, ProductionFlow } from '@/site/components/company/Blocks';
+import { C, CtaBand, Heading } from '@/site/components/company/Blocks';
 import { ProjectLightbox } from '@/site/components/company/ProjectLightbox';
-import { DielineTexture, CmykBar, CropMarks, Eyebrow } from '@/site/components/company/Print';
+import { Eyebrow } from '@/site/components/company/Print';
 import { techById } from '@/site/components/company/tech';
-import { pad2, QUOTE_HREF } from '@/site/components/company/data';
+import { QUOTE_HREF, scrollToId } from '@/site/components/company/data';
 import { INDUSTRIES, industryBySlug, projectsForIndustry, type Industry } from '@/site/components/industries/data';
 import { NotFoundBlock } from '@/site/components/content/NotFoundBlock';
 import { defineDict, useDict, useL } from '@/i18n';
 import { site } from '@/i18n/site';
 import { useDb } from '@/store/db';
 import { useActiveProducts, useCategories } from '@/store/hooks';
+import { isRealJob, placeOf } from '@/lib/projects';
 import { cn } from '@/lib/utils';
 
 const T = defineDict({
   sq: {
     eyebrow: 'Industritë',
     title: 'Paketim i ndërtuar për *industrinë tuaj*',
-    lead: 'Çdo industri ka kërkesat e veta: kontakt me ushqim, rezistencë ndaj kimikateve, finishing luksoz ose afate të shkurtra fushatash. Ja si i përgjigjemi secilës.',
+    lead: 'Kështu duken paketimet aty ku përdoren. Prekni një produkt në foto për ta parë nga afër.',
     explore: 'Shiko industrinë',
-    count: '{n} industri',
-    commonEyebrow: 'Për çdo industri',
-    commonTitle: 'Të njëjtat standarde, *çdo herë*',
-    c1t: 'Provë digjitale brenda 24 orësh',
-    c1: 'Asgjë nuk shkon në shtyp pa miratimin tuaj.',
-    c2t: 'Prepress & dieline',
-    c2: 'Kontroll i skedarëve dhe struktura sipas produktit tuaj.',
-    c3t: 'Porosi të vogla deri të mëdha',
-    c3: 'Digjital për seri të shkurtra, offset e flexo për tirazhe të mëdha.',
-    c4t: 'Magazinim & dërgesë',
-    c4: 'Magazinim dhe dërgesë në Kosovë dhe në rajon.',
-    weMake: 'Çfarë prodhojmë për ju',
-    weMakeTitle: 'Gjashtë fusha ku *ju ndihmojmë*',
     reqEyebrow: 'Kërkesat tipike',
-    reqTitle: 'Çfarë kërkon kjo industri — *dhe si përgjigjemi*',
+    reqTitle: 'Çfarë kërkon produkti, *dhe si përgjigjemi*',
     techEyebrow: 'Teknologjitë që përdorim',
     productsEyebrow: 'Nga katalogu',
     productsTitle: 'Produkte për *{name}*',
-    productsText: 'Çmime sipas sasisë, pa TVSH — ose kërkoni ofertë për një paketim krejtësisht me porosi.',
+    productsText: 'Çmimi për copë bie me sasinë. Për diçka krejt ndryshe, kërkoni ofertë.',
     allIn: 'Të gjitha: {name}',
     projectsEyebrow: 'Projekte',
     projectsTitle: 'Punë të realizuara në *këtë industri*',
-    recentTitle: 'Projekte të *fundit*',
     allProjects: 'Të gjitha projektet',
     otherEyebrow: 'Industri të tjera',
     nfEyebrow: 'Industria nuk u gjet',
@@ -60,31 +48,17 @@ const T = defineDict({
   en: {
     eyebrow: 'Industries',
     title: 'Packaging built for *your industry*',
-    lead: 'Every industry has its own demands: food contact, chemical resistance, luxury finishes or tight campaign deadlines. Here is how we answer each of them.',
+    lead: 'This is how the packs look where they are used. Tap a product in a picture to see it up close.',
     explore: 'Explore industry',
-    count: '{n} industries',
-    commonEyebrow: 'For every industry',
-    commonTitle: 'The same standards, *every time*',
-    c1t: 'Digital proof within 24 hours',
-    c1: 'Nothing goes to press without your approval.',
-    c2t: 'Prepress & dielines',
-    c2: 'File checks and structures made for your product.',
-    c3t: 'Small to large orders',
-    c3: 'Digital for short runs, offset and flexo for long runs.',
-    c4t: 'Storage & delivery',
-    c4: 'Storage and delivery across Kosovo and the region.',
-    weMake: 'What we make for you',
-    weMakeTitle: 'Six areas where *we help*',
     reqEyebrow: 'Typical requirements',
-    reqTitle: 'What this industry needs — *and how we answer*',
+    reqTitle: 'What the product needs, *and how we answer*',
     techEyebrow: 'Technology we use',
     productsEyebrow: 'From the catalogue',
     productsTitle: 'Products for *{name}*',
-    productsText: 'Quantity pricing, excl. VAT — or request a quote for fully custom packaging.',
+    productsText: 'The price per piece drops with quantity. For something entirely different, ask for a quote.',
     allIn: 'All: {name}',
     projectsEyebrow: 'Projects',
     projectsTitle: 'Work delivered in *this industry*',
-    recentTitle: 'Recent *projects*',
     allProjects: 'All projects',
     otherEyebrow: 'Other industries',
     nfEyebrow: 'Industry not found',
@@ -108,41 +82,24 @@ export default function Industries() {
 function IndustryRow({ ind, n }: { ind: Industry; n: number }) {
   const t = useDict(T);
   const l = useL();
-  const Icon = ind.icon;
-  const flip = n % 2 === 0;
   return (
-    <article className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-      <Link to={`/industrite/${ind.slug}`} className={cn('group relative block', flip && 'lg:order-last')}>
-        <CropMarks className="opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-        <div className="relative aspect-[16/11] overflow-hidden rounded-2xl bg-sand ring-1 ring-line/60">
-          <Img src={ind.image} alt={l(ind.name)} className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
-          <span className="absolute left-4 top-4 rounded-md bg-white/95 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink shadow-sm">
-            {pad2(n)} / {pad2(INDUSTRIES.length)}
-          </span>
-        </div>
-      </Link>
+    <article id={ind.slug} className={cn('grid scroll-mt-28 items-center gap-6 lg:gap-12 xl:gap-16', n % 2 === 0 ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]' : 'lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]')}>
+      <Place image={ind.image} alt={l(ind.name)} eager={n === 1} className={cn('max-sm:rounded-2xl', n % 2 === 0 && 'lg:order-last')} />
       <div>
-        <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-700">
-            <Icon className="h-5 w-5" />
-          </span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">{l(ind.tagline)}</span>
-        </div>
-        <h2 className="display mt-5 text-[34px] leading-[1.04] text-ink sm:text-[44px]">
+        <h2 className="display text-[30px] leading-[1.04] text-ink sm:text-[40px]">
           <Link to={`/industrite/${ind.slug}`} className="transition-colors hover:text-brand-700">
             {l(ind.name)}
           </Link>
         </h2>
-        <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-muted">{l(ind.intro)}</p>
-        <ul className="mt-6 grid gap-x-6 gap-y-2.5 border-t border-line pt-6 sm:grid-cols-2">
+        <p className="mt-3.5 text-[16px] leading-relaxed text-muted">{l(ind.intro)}</p>
+        <ul className="mt-5 border-t border-line">
           {ind.points.map((p, i) => (
-            <li key={i} className="flex items-start gap-2.5 text-[14.5px] text-ink">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+            <li key={i} className={cn('border-b border-line py-2.5 text-[14.5px] leading-snug text-ink-soft', i > 2 && 'max-lg:hidden')}>
               {l(p)}
             </li>
           ))}
         </ul>
-        <ButtonLink to={`/industrite/${ind.slug}`} variant="dark" className="mt-8" iconRight={<ArrowRight className="h-4 w-4" />}>
+        <ButtonLink to={`/industrite/${ind.slug}`} variant="dark" className="mt-6" iconRight={<ArrowRight className="h-4 w-4" />}>
           {t('explore')}
         </ButtonLink>
       </div>
@@ -155,53 +112,35 @@ function Overview() {
   const ts = useDict(site);
   const l = useL();
   usePageTitle(ts('nav_industries'));
-  const common = [
-    { t: t('c1t'), d: t('c1') },
-    { t: t('c2t'), d: t('c2') },
-    { t: t('c3t'), d: t('c3') },
-    { t: t('c4t'), d: t('c4') },
-  ];
   return (
     <>
-      <section className="relative overflow-hidden border-b border-line bg-paper">
-        <div className="container-x pb-14 pt-10 sm:pb-20 sm:pt-14">
+      <section className="bg-paper pb-10 pt-8 sm:pb-14 sm:pt-12">
+        <div className="container-x">
           <Breadcrumbs items={[{ label: ts('nav_industries') }]} />
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
-            <div className="animate-fade-up">
-              <Eyebrow>{t('eyebrow')}</Eyebrow>
-              <h1 className="display mt-5 text-[44px] leading-[1.0] text-ink sm:text-[66px]">
-                <Accent text={t('title')} />
-              </h1>
-              <p className="mt-6 max-w-xl text-[17px] leading-[1.7] text-ink-soft">{t('lead')}</p>
-            </div>
-            <nav aria-label={ts('nav_industries')} className="animate-fade-up rounded-2xl bg-white ring-1 ring-line [animation-delay:100ms]">
-              <div className="flex items-center justify-between border-b border-line px-5 py-3.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted">
-                <span>{t('eyebrow')}</span>
-                <span>{t('count', { n: INDUSTRIES.length })}</span>
-              </div>
-              <ul className="divide-y divide-line">
-                {INDUSTRIES.map((ind, i) => {
-                  const Icon = ind.icon;
-                  return (
-                    <li key={ind.slug}>
-                      <Link to={`/industrite/${ind.slug}`} className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-paper">
-                        <span className="font-mono text-[11px] text-brand-600">{pad2(i + 1)}</span>
-                        <Icon className="h-4 w-4 text-muted transition-colors group-hover:text-brand-600" />
-                        <span className="flex-1 text-[15px] font-semibold text-ink">{l(ind.name)}</span>
-                        <ArrowUpRight className="h-4 w-4 text-ink/25 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-600" />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
+          <div className="mt-8 animate-fade-up">
+            <Eyebrow>{t('eyebrow')}</Eyebrow>
+            <h1 className="display mt-4 max-w-4xl text-[40px] leading-[1.0] text-ink sm:text-[62px]">
+              <Accent text={t('title')} />
+            </h1>
+            <p className="mt-5 max-w-2xl text-[16.5px] leading-[1.7] text-ink-soft">{t('lead')}</p>
           </div>
+          <nav aria-label={ts('nav_industries')} className="no-scrollbar -mx-4 mt-7 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0">
+            {INDUSTRIES.map((ind) => (
+              <button
+                key={ind.slug}
+                type="button"
+                onClick={() => scrollToId(ind.slug)}
+                className="h-11 shrink-0 rounded-full border border-line bg-white px-5 text-[14.5px] font-semibold text-ink-soft transition-colors hover:border-ink hover:text-ink"
+              >
+                {l(ind.name)}
+              </button>
+            ))}
+          </nav>
         </div>
-        <CmykBar className="absolute inset-x-0 bottom-0" />
       </section>
 
-      <section className="py-20 sm:py-28">
-        <div className="container-x space-y-20 sm:space-y-28">
+      <section className="bg-paper pb-16 sm:pb-24">
+        <div className="container-x space-y-14 sm:space-y-24">
           {INDUSTRIES.map((ind, i) => (
             <Reveal key={ind.slug}>
               <IndustryRow ind={ind} n={i + 1} />
@@ -210,28 +149,7 @@ function Overview() {
         </div>
       </section>
 
-      {/* Common standards */}
-      <section className="relative isolate overflow-hidden bg-ink py-20 text-white sm:py-24">
-        <DielineTexture />
-        <div className="container-x">
-          <Reveal>
-            <Heading eyebrow={t('commonEyebrow')} title={t('commonTitle')} tone="light" />
-          </Reveal>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10 sm:grid-cols-2 lg:grid-cols-4">
-            {common.map((c, i) => (
-              <Reveal key={i} delay={i * 80} className="h-full">
-                <div className="h-full bg-ink p-6 sm:p-7">
-                  <div className="font-mono text-[11px] text-brand-300">{pad2(i + 1)}</div>
-                  <div className="mt-6 text-[17px] font-semibold leading-snug">{c.t}</div>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-white/60">{c.d}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <CtaBand image="/images/p/kuti-takeaway-doreze.webp" />
+      <CtaBand image="/images/p/mostra-finishing.webp" className="bg-paper" />
     </>
   );
 }
@@ -259,135 +177,88 @@ function Detail({ ind }: { ind: Industry }) {
   }, [products, ind]);
   const linkedCats = cats.filter((c) => ind.categoryIds.includes(c.id));
   const techs = ind.tech.map(techById).filter((x): x is NonNullable<typeof x> => !!x);
-
-  const matched = useMemo(() => projectsForIndustry(ind, allProjects), [ind, allProjects]);
-  const projects = useMemo(() => (matched.length ? matched : [...allProjects].sort((a, b) => b.year - a.year)).slice(0, 3), [matched, allProjects]);
+  // only jobs that were really done; the products above already serve as examples
+  const jobs = useMemo(() => projectsForIndustry(ind, allProjects.filter(isRealJob)).slice(0, 3), [ind, allProjects]);
   const others = INDUSTRIES.filter((x) => x.slug !== ind.slug);
-  const Icon = ind.icon;
-  const n = INDUSTRIES.indexOf(ind) + 1;
+  const pill = 'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-[14px] font-semibold text-ink-soft transition-colors hover:border-ink hover:text-ink';
 
   return (
     <>
       {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-ink text-white">
-        <DielineTexture />
-        <div className="pointer-events-none absolute -right-32 -top-32 -z-10 h-[420px] w-[420px] rounded-full bg-brand-600/30 blur-[120px]" />
-        <div className="container-x grid items-center gap-12 pb-16 pt-10 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:pb-20">
-          <div className="animate-fade-up">
-            <Breadcrumbs items={[{ label: ts('nav_industries'), to: '/industrite' }, { label: name }]} tone="light" />
-            <div className="mt-10 flex items-center gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-600">
-                <Icon className="h-5 w-5" />
-              </span>
-              <Eyebrow tone="light">
-                {t('eyebrow')} · {pad2(n)}
-              </Eyebrow>
-            </div>
-            <h1 className="display mt-6 text-[44px] leading-[1.0] sm:text-[64px]">{name}</h1>
-            <p className="mt-3 font-mono text-[12px] uppercase tracking-[0.14em] text-brand-300">{l(ind.tagline)}</p>
-            <p className="mt-6 max-w-xl text-[17px] leading-[1.7] text-white/70">{l(ind.intro)}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink to={QUOTE_HREF} size="lg" iconRight={<ArrowRight className="h-4 w-4" />}>
-                {tc('quote')}
-              </ButtonLink>
-              <a href="#produktet" className="inline-flex h-13 items-center gap-2 rounded-full border border-white/40 px-7 text-[15px] font-semibold text-white transition hover:bg-white/10">
-                {tc('products')}
-              </a>
-            </div>
-          </div>
-          <div className="relative animate-fade-up [animation-delay:120ms]">
-            <div className="relative">
-              <CropMarks tone="light" size={16} gap={10} />
-              <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-ink-soft">
-                <Img src={ind.image} eager alt={name} className="h-full w-full object-cover" />
+      <section className="bg-paper pb-14 pt-8 sm:pb-20 sm:pt-12">
+        <div className="container-x">
+          <Breadcrumbs items={[{ label: ts('nav_industries'), to: '/industrite' }, { label: name }]} />
+          <div className="mt-8 grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-12 xl:gap-16">
+            <div className="animate-fade-up">
+              <h1 className="display text-[40px] leading-[1.0] text-ink sm:text-[56px]">{name}</h1>
+              <p className="mt-5 text-[16.5px] leading-[1.7] text-ink-soft">{l(ind.intro)}</p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <ButtonLink to={QUOTE_HREF} size="lg" iconRight={<ArrowRight className="h-4 w-4" />}>
+                  {tc('quote')}
+                </ButtonLink>
+                <a href="#produktet" className="inline-flex h-13 items-center gap-2 rounded-full border border-ink/20 px-7 text-[15px] font-semibold text-ink transition hover:border-ink">
+                  {tc('products')}
+                </a>
               </div>
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              {ind.gallery.map((g) => (
-                <div key={g} className="aspect-square overflow-hidden rounded-xl bg-white">
-                  <Img src={g} small alt="" className="h-full w-full object-cover" />
-                </div>
-              ))}
-            </div>
+            <Place image={ind.image} alt={name} eager className="max-sm:rounded-2xl" />
           </div>
-        </div>
-        <CmykBar className="absolute inset-x-0 bottom-0" />
-      </section>
-
-      {/* Six points */}
-      <section className="py-20 sm:py-28">
-        <div className="container-x">
-          <Reveal>
-            <Heading eyebrow={t('weMake')} title={t('weMakeTitle')} />
-          </Reveal>
-          <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-line ring-1 ring-line sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-10 grid border-t border-line sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3">
             {ind.points.map((p, i) => (
-              <Reveal as="li" key={i} delay={(i % 3) * 70} className="h-full">
-                <div className="flex h-full items-start gap-4 bg-white p-6 sm:p-7">
-                  <span className="font-mono text-[12px] text-brand-600">{pad2(i + 1)}</span>
-                  <span className="text-[17px] font-semibold leading-snug text-ink">{l(p)}</span>
-                </div>
-              </Reveal>
+              <li key={i} className="border-b border-line py-3 text-[15px] font-medium leading-snug text-ink">
+                {l(p)}
+              </li>
             ))}
-          </ol>
+          </ul>
         </div>
       </section>
 
       {/* Requirements + technology */}
-      <section className="border-y border-line bg-white py-20 sm:py-28">
-        <div className="container-x grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-          <Reveal className="lg:sticky lg:top-28 lg:self-start">
+      <section className="border-y border-line bg-white py-16 sm:py-24">
+        <div className="container-x">
+          <Reveal>
             <Heading eyebrow={t('reqEyebrow')} title={t('reqTitle')} />
-            <div className="mt-10">
-              <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted">{t('techEyebrow')}</div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {techs.map((x) => (
-                  <Link key={x.id} to={`/teknologjia#${x.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-[13px] font-semibold text-ink-soft transition-colors hover:border-ink hover:text-ink">
-                    {x.machine ?? l(x.name)}
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
-                ))}
-              </div>
-            </div>
           </Reveal>
-          <div className="space-y-4">
+          <div className="mt-10 grid gap-x-14 gap-y-8 sm:grid-cols-2 sm:gap-y-12">
             {ind.requirements.map((r, i) => (
-              <Reveal key={i} delay={i * 70}>
-                <div className="group relative rounded-2xl bg-paper p-6 ring-1 ring-line transition-colors hover:bg-white sm:p-7">
-                  <CropMarks className="opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                  <div className="flex items-start gap-5">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink font-mono text-[12px] text-white">{pad2(i + 1)}</span>
-                    <div>
-                      <h3 className="text-[18px] font-semibold leading-snug text-ink">{l(r.title)}</h3>
-                      <p className="mt-2 text-[15px] leading-relaxed text-muted">{l(r.text)}</p>
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
+              <div key={i} className="border-t-2 border-ink pt-4">
+                <h3 className="text-[18.5px] font-semibold leading-snug text-ink">{l(r.title)}</h3>
+                <p className="mt-2 text-[15.5px] leading-relaxed text-muted">{l(r.text)}</p>
+              </div>
             ))}
+          </div>
+          <div className="mt-10 border-t border-line pt-6 sm:mt-14">
+            <div className="text-[14.5px] font-semibold text-ink">{t('techEyebrow')}</div>
+            <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+              {techs.map((x) => (
+                <Link key={x.id} to={`/teknologjia#${x.id}`} className={pill}>
+                  {l(x.name)}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
       {/* Products */}
       {picks.length > 0 && (
-        <section id="produktet" className="scroll-mt-20 py-20 sm:py-28">
+        <section id="produktet" className="scroll-mt-20 py-16 sm:py-24">
           <div className="container-x">
             <Reveal>
               <Heading eyebrow={t('productsEyebrow')} title={t('productsTitle', { name })} text={t('productsText')} />
             </Reveal>
             {linkedCats.length > 0 && (
-              <div className="mt-8 flex flex-wrap gap-2">
+              <div className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
                 {linkedCats.map((c) => (
-                  <Link key={c.id} to={`/produktet/${c.slug}`} className="inline-flex items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold text-ink ring-1 ring-line transition-colors hover:ring-ink/40">
-                    <Img src={c.image} small alt="" className="h-7 w-7 rounded-full object-cover" />
+                  <Link key={c.id} to={`/produktet/${c.slug}`} className={pill}>
                     {t('allIn', { name: l(c.name) })}
-                    <ArrowRight className="h-3.5 w-3.5 text-muted" />
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 ))}
               </div>
             )}
-            <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
+            <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
               {picks.map((p, i) => (
                 <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
                   <ProductCard product={p} />
@@ -398,14 +269,14 @@ function Detail({ ind }: { ind: Industry }) {
         </section>
       )}
 
-      {/* Projects */}
-      {projects.length > 0 && (
-        <section className="border-t border-line bg-white py-20 sm:py-24">
+      {/* Finished jobs, once there are any */}
+      {jobs.length > 0 && (
+        <section className="border-t border-line bg-white py-16 sm:py-24">
           <div className="container-x">
             <Reveal>
               <Heading
                 eyebrow={t('projectsEyebrow')}
-                title={matched.length ? t('projectsTitle') : t('recentTitle')}
+                title={t('projectsTitle')}
                 action={
                   <ButtonLink to="/projektet" variant="outline" iconRight={<ArrowRight className="h-4 w-4" />}>
                     {t('allProjects')}
@@ -413,59 +284,40 @@ function Detail({ ind }: { ind: Industry }) {
                 }
               />
             </Reveal>
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {projects.map((p, i) => (
-                <Reveal key={p.id} delay={i * 80}>
-                  <button type="button" onClick={() => setOpen(i)} className="group block w-full text-left">
-                    <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-sand ring-1 ring-line/60">
-                      <Img src={p.image} small alt={l(p.title)} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                    </div>
-                    <div className="mt-4 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">
-                      {p.location} · {p.year}
-                    </div>
-                    <div className="mt-1.5 text-[18px] font-semibold leading-snug text-ink group-hover:text-brand-700">{l(p.title)}</div>
-                  </button>
-                </Reveal>
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {jobs.map((p, i) => (
+                <button key={p.id} type="button" onClick={() => setOpen(i)} className="group block w-full text-left">
+                  <span className="block aspect-[4/3] overflow-hidden rounded-2xl bg-sand">
+                    <Img src={p.image} small alt={l(p.title)} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                  </span>
+                  <span className="mt-3.5 block text-[17px] font-semibold leading-snug text-ink group-hover:text-brand-700">{l(p.title)}</span>
+                  <span className="mt-1 block text-[13.5px] text-muted">{placeOf(p)}</span>
+                </button>
               ))}
             </div>
           </div>
-          <ProjectLightbox projects={projects} index={open ?? 0} open={open !== null} onClose={() => setOpen(null)} onIndex={setOpen} />
+          <ProjectLightbox projects={jobs} index={open ?? 0} open={open !== null} onClose={() => setOpen(null)} onIndex={setOpen} />
         </section>
       )}
 
       {/* Other industries */}
-      <section className="py-16 sm:py-20">
+      <section className="border-t border-line py-14 sm:py-20">
         <div className="container-x">
-          <div className="flex items-center gap-4">
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink">{t('otherEyebrow')}</span>
-            <span className="h-px flex-1 bg-line" />
-            <Link to="/industrite" className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted hover:text-ink">
-              {t('allIndustries')}
-            </Link>
-          </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {others.map((o) => {
-              const OIcon = o.icon;
-              return (
-                <Link key={o.slug} to={`/industrite/${o.slug}`} className="group flex items-center gap-4 rounded-2xl bg-white p-4 ring-1 ring-line transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-30px_rgba(18,16,20,0.45)]">
-                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-sand">
-                    <Img src={o.gallery[0]} small alt="" className="h-full w-full object-cover" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <OIcon className="h-4 w-4 text-brand-600" />
-                    <div className="mt-1 text-[15px] font-semibold leading-snug text-ink group-hover:text-brand-700">{l(o.name)}</div>
-                  </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              );
-            })}
+          <h2 className="display text-[26px] text-ink sm:text-[34px]">{t('otherEyebrow')}</h2>
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4 lg:gap-x-5">
+            {others.map((o) => (
+              <Link key={o.slug} to={`/industrite/${o.slug}`} className="group block">
+                <span className="block aspect-[16/10] overflow-hidden rounded-2xl bg-sand">
+                  <Img src={o.image} small alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                </span>
+                <span className="mt-2.5 block text-[15.5px] font-semibold leading-snug text-ink group-hover:text-brand-700">{l(o.name)}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
-      <ProductionFlow compact />
-
-      <CtaBand image={ind.gallery[0]} title={t('ctaTitle', { name })} />
+      <CtaBand title={t('ctaTitle', { name })} />
     </>
   );
 }

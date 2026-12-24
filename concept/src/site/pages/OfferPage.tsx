@@ -122,7 +122,7 @@ function Landing({ data, offer }: { data: ReturnType<typeof useOfferLanding>; of
                 {(offer.image || list[0]?.images[0]) && <Img src={offer.image || list[0].images[0]} eager alt={l(offer.name)} className="absolute inset-0 h-full w-full object-cover" />}
               </div>
               {offer.endsAt && (
-                <div className="relative -mt-12 ml-4 inline-block rounded-3xl bg-ink/90 p-4 ring-1 ring-white/10 backdrop-blur sm:ml-6 sm:p-5">
+                <div className="relative -mt-12 ml-4 inline-block rounded-3xl bg-ink/90 p-4 ring-1 ring-white/10 sm:ml-6 sm:p-5">
                   <Countdown to={offer.endsAt} tone="dark" />
                 </div>
               )}

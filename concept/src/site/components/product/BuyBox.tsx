@@ -18,6 +18,7 @@ import { OptionPicker } from './OptionPicker';
 import { QuantityPicker } from './QuantityPicker';
 import { ArtworkPicker } from './ArtworkPicker';
 import { QuoteForm } from './QuoteForm';
+import { SizeScale } from './SizeScale';
 import { addWorkingDays, fromUnitPrice, qtyText, shortDay, unitMoney } from './print';
 import { useTweenedNumber, type Configurator } from './useConfigurator';
 import { StudioCta } from '@/site/components/studio/StudioBand';
@@ -79,6 +80,7 @@ export function BuyBox({ cfg, category, onAdd, ctaRef, artError }: { cfg: Config
           {p.options.length > 0 && (
             <Step n={next()} title={t('step_options')}>
               <OptionPicker options={p.options} value={cfg.options} onChange={cfg.setOption} perPiece={cfg.run} />
+              <SizeScale cfg={cfg} />
             </Step>
           )}
           <Step n={next()} title={t('step_qty')} aside={cfg.run ? t('qtyRule', { min: qtyText(cfg.rules.min, lang), step: qtyText(cfg.rules.step, lang) }) : undefined}>
@@ -118,18 +120,11 @@ function Step({ n, title, aside, children, id }: { n: string; title: string; asi
 /* ------------------------------------------------------------------ */
 function FactRow({ cfg }: { cfg: Configurator }) {
   const t = useDict(PD);
-  const lang = useLang();
   const p = cfg.product;
   const chip = 'inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-2.5 text-[12px] font-medium text-ink-soft ring-1 ring-line';
   const days = p.leadDays ?? 0;
   return (
     <div className="mt-5 flex flex-wrap gap-2">
-      {cfg.rules.min > 1 && (
-        <span className={chip}>
-          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">{t('spec_moq')}</span>
-          <span className="font-mono tabular-nums text-ink">{t('pcsValue', { n: qtyText(cfg.rules.min, lang) })}</span>
-        </span>
-      )}
       {days > 0 && (
         <span className={chip}>
           <Clock className="h-3.5 w-3.5 text-brand-600" />
@@ -310,6 +305,7 @@ function QuotePanel({ cfg, ctaRef }: { cfg: Configurator; ctaRef?: Ref<HTMLDivEl
         </ol>
       </div>
       {p.options.length > 0 && <OptionPicker options={p.options} value={cfg.options} onChange={cfg.setOption} perPiece={false} />}
+      <SizeScale cfg={cfg} />
       <div ref={ctaRef} id="rfq" className="scroll-mt-28">
         <QuoteForm product={p} options={cfg.options} />
       </div>

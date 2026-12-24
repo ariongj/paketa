@@ -157,7 +157,7 @@ function ShopView({ slug }: { slug?: string }) {
 
   return (
     <>
-      {category ? <CategoryBanner category={category} products={scope} /> : <AllHeader products={products} categories={categories} params={params} />}
+      {category ? <CategoryBanner category={category} products={scope} /> : <AllHeader />}
       <CategoryChips categories={categories} products={products} active={category?.id ?? null} params={params} />
       {!category && <PlacementBanners position="catalog" className="pt-6 lg:pt-10" />}
       {category?.id === BAG_CATEGORY && <StudioBand compact className="pt-6 lg:pt-10" />}
@@ -181,7 +181,7 @@ function ShopView({ slug }: { slug?: string }) {
 
           <div className="min-w-0">
             {/* Mobile: sticky filter + sort bar */}
-            <div className="sticky top-[76px] z-30 -mx-4 mb-4 flex gap-2 border-b border-line/70 bg-paper/92 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:hidden">
+            <div className="sticky top-[76px] z-30 -mx-4 mb-4 flex gap-2 border-b border-line/70 bg-paper px-4 py-3 sm:-mx-6 sm:px-6 lg:hidden">
               <FilterButton count={nActive} onClick={() => setDrawer(true)} />
               <SortSelect value={sort} onChange={setSort} compact className="flex-1" />
             </div>

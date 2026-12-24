@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Box, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { Project } from '@/lib/types';
 import { Modal } from '@/components/ui/Overlay';
 import { ButtonLink } from '@/components/ui/Button';
 import { Img } from '@/components/ui/misc';
 import { defineDict, useDict, useL } from '@/i18n';
+import { useActiveProducts } from '@/store/hooks';
+import { isRealJob } from '@/lib/projects';
 import { cn } from '@/lib/utils';
+import { Price } from '@/site/components/Price';
+import { STUDIO_PATH } from '@/site/components/studio/model';
 import { INDUSTRIES, projectsForIndustry } from '@/site/components/industries/data';
 import { C } from './Blocks';
 import { pad2, QUOTE_HREF } from './data';
@@ -14,36 +18,42 @@ import { CmykBar, CropMarks, Eyebrow, Spec } from './Print';
 
 const T = defineDict({
   sq: {
-    caseStudy: 'Rast studimi',
+    caseStudy: 'Projekt i realizuar',
+    example: 'Shembull',
+    build: 'Ndërtojeni tuajin',
+    in3d: 'Provojeni në 3D',
     location: 'Vendndodhja',
     year: 'Viti',
     work: 'Punimet',
     industry: 'Industria',
-    prev: 'Projekti i mëparshëm',
-    next: 'Projekti i radhës',
+    prev: 'I mëparshmi',
+    next: 'Tjetri',
     close: 'Mbyll',
-    similar: 'Keni një projekt të ngjashëm?',
+    similar: 'Doni diçka tjetër?',
     similarText: 'Na tregoni produktin dhe sasinë — oferta vjen brenda 24 orësh, me provë digjitale para shtypit.',
     keys: '← → për të shfletuar',
-    more: 'Më shumë projekte',
+    more: 'Më shumë shembuj',
   },
   en: {
-    caseStudy: 'Case study',
+    caseStudy: 'Finished project',
+    example: 'Example',
+    build: 'Build your own',
+    in3d: 'Try it in 3D',
     location: 'Location',
     year: 'Year',
     work: 'Work',
     industry: 'Industry',
-    prev: 'Previous project',
-    next: 'Next project',
+    prev: 'Previous',
+    next: 'Next',
     close: 'Close',
-    similar: 'Planning something similar?',
+    similar: 'Need something different?',
     similarText: 'Tell us the product and quantity — your quote follows within 24 hours, with a digital proof before print.',
     keys: '← → to browse',
-    more: 'More projects',
+    more: 'More examples',
   },
 });
 
-/** Case-study viewer: large image, project facts, matching industry, prev/next (arrows, keys, swipe) and a thumbnail strip. */
+/** Viewer for examples and finished projects: large image, the facts, a way to build it, matching industry, prev/next (arrows, keys, swipe) and a thumbnail strip. */
 export function ProjectLightbox({
   projects,
   index,
@@ -64,6 +74,9 @@ export function ProjectLightbox({
   const i = Math.min(index, Math.max(0, n - 1));
   const p = projects[i];
   const go = useCallback((d: number) => n > 1 && onIndex((i + d + n) % n), [i, n, onIndex]);
+
+  const products = useActiveProducts();
+  const product = p?.productId ? products.find((x) => x.id === p.productId) : undefined;
 
   const industries = useMemo(() => (p ? INDUSTRIES.filter((ind) => projectsForIndustry(ind, [p]).length > 0).slice(0, 2) : []), [p]);
 
@@ -101,10 +114,10 @@ export function ProjectLightbox({
   return (
     <Modal open={open && !!p} onClose={onClose} size="full">
       {p && (
-        <div className="grid lg:h-[min(86vh,780px)] lg:grid-cols-[1.35fr_1fr]">
+        <div className="grid grid-cols-1 lg:h-[min(86vh,780px)] lg:grid-cols-[1.35fr_minmax(0,1fr)]">
           {/* Image */}
           <div
-            className="relative flex items-center justify-center bg-paper p-6 sm:p-10 lg:h-full"
+            className="relative flex items-center justify-center bg-paper sm:p-10 lg:h-full"
             onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
             onTouchEnd={(e) => {
               if (touchX.current === null) return;
@@ -114,8 +127,8 @@ export function ProjectLightbox({
             }}
           >
             <div className="relative aspect-square w-full max-w-[560px]">
-              <CropMarks />
-              <div className="h-full w-full overflow-hidden rounded-2xl bg-white">
+              <CropMarks className="max-sm:hidden" />
+              <div className="h-full w-full overflow-hidden bg-white sm:rounded-2xl">
                 <Img key={p.id} src={p.image} eager alt={l(p.title)} className="h-full w-full object-cover" />
               </div>
             </div>
@@ -129,23 +142,25 @@ export function ProjectLightbox({
                 </button>
               </>
             )}
-            <div className="absolute bottom-4 left-4 font-mono text-[11px] tracking-[0.16em] text-muted sm:bottom-5 sm:left-6">
+            <div className="absolute bottom-3 left-4 font-mono text-[11px] tracking-[0.16em] text-ink/60 sm:bottom-5 sm:left-6">
               {pad2(i + 1)} / {pad2(n)}
             </div>
             <CmykBar segments className="absolute bottom-5 right-6 hidden sm:flex" />
           </div>
 
           {/* Details */}
-          <div className="flex min-h-0 flex-col border-line p-6 sm:p-8 lg:overflow-y-auto lg:border-l lg:p-10">
+          <div className="flex min-h-0 flex-col border-line min-w-0 p-5 sm:p-8 lg:overflow-y-auto lg:border-l lg:p-10">
             <div key={p.id} className="animate-fade-in">
-              <Eyebrow className="pr-12">{t('caseStudy')}</Eyebrow>
+              <Eyebrow className="pr-12">{t(isRealJob(p) ? 'caseStudy' : 'example')}</Eyebrow>
               <h2 className="display mt-4 text-[30px] leading-[1.06] text-ink sm:text-[36px]">{l(p.title)}</h2>
               <p className="mt-4 text-[16px] leading-relaxed text-ink-soft">{l(p.summary)}</p>
               <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-6">
-                <Spec label={t('location')}>{p.location || '—'}</Spec>
-                <Spec label={t('year')}>
-                  <span className="font-mono">{p.year}</span>
-                </Spec>
+                {p.location && <Spec label={t('location')}>{p.location}</Spec>}
+                {!!p.year && (
+                  <Spec label={t('year')}>
+                    <span className="font-mono">{p.year}</span>
+                  </Spec>
+                )}
                 {p.tags.length > 0 && (
                   <Spec label={t('work')} className="col-span-2">
                     <span className="flex flex-wrap gap-1.5 pt-0.5">
@@ -169,6 +184,21 @@ export function ProjectLightbox({
                   </Spec>
                 )}
               </div>
+              {product && (
+                <div className="mt-6">
+                  <Price product={product} size="lg" />
+                  <div className="mt-4 flex flex-wrap gap-2.5">
+                    <ButtonLink to={`/produkt/${product.slug}`} onClick={onClose} iconRight={<ArrowRight className="h-4 w-4" />}>
+                      {t('build')}
+                    </ButtonLink>
+                    {product.categoryId === 'cat-qese-letre' && (
+                      <ButtonLink to={STUDIO_PATH} onClick={onClose} variant="outline" icon={<Box className="h-4 w-4" />}>
+                        {t('in3d')}
+                      </ButtonLink>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="mt-7 rounded-2xl bg-ink p-5 text-white sm:p-6">

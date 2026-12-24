@@ -257,7 +257,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 0.78], [500, 0.58], [1000, 0.44], [2500, 0.36], [5000, 0.31], [10000, 0.27]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/kuti-pice.webp'],
+    images: ['/images/p/kuti-pice.webp', '/images/p/kuti-pice-2.webp'],
     options: [
       optSize([
         ['26', T('Ø 26 cm', 'Ø 26 cm'), -0.08],
@@ -295,7 +295,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 0.92], [500, 0.66], [1000, 0.48], [2500, 0.37], [5000, 0.31]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/kuti-takeaway-doreze.webp'],
+    images: ['/images/p/kuti-takeaway-doreze.webp', '/images/p/kuti-takeaway-doreze-2.webp'],
     options: [
       optSize([
         ['s', T('S · burger', 'S · burger'), 0],
@@ -331,7 +331,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 1.05], [500, 0.74], [1000, 0.54], [2500, 0.42], [5000, 0.35]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/kuti-menu-femije.webp'],
+    images: ['/images/p/kuti-menu-femije.webp', '/images/p/kuti-menu-femije-2.webp'],
     options: [optPrintSides, optFoodCoat],
     specs: [spec(S.material, T('GC1 300 g', 'GC1 300 gsm')), spec(S.print, 'CMYK offset'), spec(S.moq, pcs(250)), spec(S.lead, days(10))],
     installation: DESIGN,
@@ -354,7 +354,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([1000, 0.16], [2500, 0.11], [5000, 0.085], [10000, 0.068], [25000, 0.055]),
     moq: 1000,
     qtyStep: 500,
-    images: ['/images/p/mbajtese-patatesh.webp'],
+    images: ['/images/p/mbajtese-patatesh.webp', '/images/p/mbajtese-patatesh-2.webp'],
     options: [
       optSize([
         ['s', T('S · 80 g', 'S · 80 g'), 0],
@@ -382,7 +382,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([500, 0.34], [1000, 0.24], [2500, 0.18], [5000, 0.145], [10000, 0.12]),
     moq: 500,
     qtyStep: 500,
-    images: ['/images/p/kuti-hot-dog.webp'],
+    images: ['/images/p/kuti-hot-dog.webp', '/images/p/kuti-hot-dog-2.webp'],
     options: [optFoodCoat],
     specs: [spec(S.material, T('GC1 300 g', 'GC1 300 gsm')), spec(S.size, '220 × 70 × 60 mm'), spec(S.moq, pcs(500)), spec(S.lead, days(9))],
     installation: DESIGN,
@@ -404,7 +404,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 1.25], [500, 0.88], [1000, 0.64], [2500, 0.49]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/kuti-sushi.webp'],
+    images: ['/images/p/kuti-sushi.webp', '/images/p/kuti-sushi-2.webp'],
     options: [
       optSize([
         ['8', T('8 copë', '8 pieces'), 0],
@@ -434,7 +434,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 1.38], [500, 0.98], [1000, 0.72], [2500, 0.56]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/kuti-torte-doreze.webp'],
+    images: ['/images/p/kuti-torte-doreze.webp', '/images/p/kuti-torte-doreze-2.webp'],
     options: [
       optSize([
         ['20', T('Ø 20 cm', 'Ø 20 cm'), 0],
@@ -494,7 +494,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 0.88], [500, 0.62], [1000, 0.45], [2500, 0.35]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/kuti-katrore-embelsira.webp'],
+    images: ['/images/p/kuti-katrore-embelsira.webp', '/images/p/kuti-katrore-embelsira-2.webp'],
     options: [optFoodCoat],
     specs: [spec(S.material, T('GC1 300 g', 'GC1 300 gsm')), spec(S.size, '200 × 200 × 90 mm'), spec(S.moq, pcs(250)), spec(S.lead, days(9))],
     installation: DESIGN,
@@ -516,7 +516,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 1.15], [500, 0.82], [1000, 0.59], [2500, 0.46]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/kuti-makarona.webp'],
+    images: ['/images/p/kuti-makarona.webp', '/images/p/kuti-makarona-2.webp'],
     options: [
       optSize([
         ['6', T('6 makarona', '6 macarons'), 0],
@@ -545,7 +545,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 1.45], [500, 1.02], [1000, 0.76], [2500, 0.59]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/kuti-menu-familjare.webp'],
+    images: ['/images/p/kuti-menu-familjare.webp', '/images/p/kuti-menu-familjare-2.webp'],
     options: [optBoard('eflute'), optFoodCoat],
     specs: [spec(S.material, T('GC2 350 g ose mikrovalë E', 'GC2 350 gsm or E-flute')), spec(S.moq, pcs(250)), spec(S.lead, days(10))],
     installation: DESIGN,
@@ -567,7 +567,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([1000, 0.21], [2500, 0.155], [5000, 0.125], [10000, 0.105]),
     moq: 1000,
     qtyStep: 500,
-    images: ['/images/p/kuti-sanduici.webp'],
+    images: ['/images/p/kuti-sanduici.webp', '/images/p/kuti-sanduici-2.webp'],
     options: [
       {
         id: 'window',
@@ -596,7 +596,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([500, 0.52], [1000, 0.38], [2500, 0.29], [5000, 0.24]),
     moq: 500,
     qtyStep: 500,
-    images: ['/images/p/tabaka-doreze.webp'],
+    images: ['/images/p/tabaka-doreze.webp', '/images/p/tabaka-doreze-2.webp'],
     options: [optFoodCoat],
     specs: [spec(S.material, T('GC2 350 g', 'GC2 350 gsm')), spec(S.moq, pcs(500)), spec(S.lead, days(9))],
     installation: DESIGN,
@@ -618,7 +618,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([1000, 0.09], [2500, 0.065], [5000, 0.05], [10000, 0.041]),
     moq: 1000,
     qtyStep: 1000,
-    images: ['/images/p/mbajtese-donuti.webp'],
+    images: ['/images/p/mbajtese-donuti.webp', '/images/p/mbajtese-donuti-2.webp'],
     options: [optPrintSides],
     specs: [spec(S.material, T('Karton 300 g me barrierë ndaj yndyrës', '300 gsm grease-barrier board')), spec(S.moq, pcs(1000)), spec(S.lead, days(8))],
     installation: DESIGN,
@@ -640,7 +640,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 0.99], [500, 0.71], [1000, 0.52], [2500, 0.4]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/kuti-dhurate-gable.webp'],
+    images: ['/images/p/kuti-dhurate-gable.webp', '/images/p/kuti-dhurate-gable-2.webp'],
     options: [optBoard('kraft'), optFinish()],
     specs: [spec(S.material, T('GC1 300 g ose kraft', 'GC1 300 gsm or kraft')), spec(S.moq, pcs(250)), spec(S.lead, days(9))],
     installation: DESIGN,
@@ -664,7 +664,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([500, 0.62], [1000, 0.38], [2500, 0.24], [5000, 0.17], [10000, 0.13]),
     moq: 500,
     qtyStep: 500,
-    images: ['/images/p/kuti-kozmetike.webp'],
+    images: ['/images/p/kuti-kozmetike.webp', '/images/p/kuti-kozmetike-2.webp'],
     options: [
       optSize([
         ['s', T('30 × 30 × 120 mm', '30 × 30 × 120 mm'), 0],
@@ -696,7 +696,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([1000, 0.21], [2500, 0.13], [5000, 0.095], [10000, 0.072], [25000, 0.058]),
     moq: 1000,
     qtyStep: 1000,
-    images: ['/images/p/kuti-farmaceutike.webp'],
+    images: ['/images/p/kuti-farmaceutike.webp', '/images/p/kuti-farmaceutike-2.webp'],
     options: [
       {
         id: 'braille',
@@ -726,7 +726,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 1.35], [500, 0.92], [1000, 0.65], [2500, 0.48]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/kuti-lodrash.webp'],
+    images: ['/images/p/kuti-lodrash.webp', '/images/p/kuti-lodrash-2.webp'],
     options: [optBoard('eflute'), optFinish()],
     specs: [spec(S.material, T('GC2 350 g ose mikrovalë E', 'GC2 350 gsm or E-flute')), spec(S.moq, pcs(250)), spec(S.lead, days(12))],
     installation: DESIGN,
@@ -748,7 +748,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([100, 3.2], [250, 2.15], [500, 1.62], [1000, 1.28], [2500, 1.02]),
     moq: 100,
     qtyStep: 50,
-    images: ['/images/p/kuti-mailer-premium.webp'],
+    images: ['/images/p/kuti-mailer-premium.webp', '/images/p/kuti-mailer-premium-2.webp'],
     options: [
       optSize([
         ['s', T('S · 200 × 150 × 60 mm', 'S · 200 × 150 × 60 mm'), 0],
@@ -801,7 +801,7 @@ const DRAFTS: Draft[] = [
       'Rigid drawer box with a sliding tray, inner insert and foil-printed wrap. Every project starts with a consultation and a physical sample — request a quote with your size and quantity.',
     ),
     price: 1.9,
-    images: ['/images/p/kuti-cokollate.webp'],
+    images: ['/images/p/kuti-cokollate.webp', '/images/p/kuti-cokollate-2.webp'],
     specs: [spec(S.material, T('Karton i fortë 1,5 mm + letër veshëse', '1.5 mm greyboard + wrap paper')), spec(S.finish, T('Folje, reliev, soft-touch', 'Foil, embossing, soft-touch')), spec(S.moq, pcs(300)), spec(S.lead, T('15–20 ditë pune', '15–20 working days'))],
     quoteOnly: true,
     moq: 300,
@@ -824,7 +824,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([500, 0.48], [1000, 0.31], [2500, 0.21], [5000, 0.16]),
     moq: 500,
     qtyStep: 500,
-    images: ['/images/p/kuti-caji.webp'],
+    images: ['/images/p/kuti-caji.webp', '/images/p/kuti-caji-2.webp'],
     options: [optBoard('kraft'), optFinish(true)],
     specs: [spec(S.material, T('GC1 300 g ose kraft', 'GC1 300 gsm or kraft')), spec(S.moq, pcs(500)), spec(S.lead, days(11))],
     installation: DESIGN,
@@ -846,7 +846,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([500, 0.44], [1000, 0.31], [2500, 0.23], [5000, 0.19]),
     moq: 500,
     qtyStep: 500,
-    images: ['/images/p/mbajtese-gotash.webp'],
+    images: ['/images/p/mbajtese-gotash.webp', '/images/p/mbajtese-gotash-2.webp'],
     options: [
       optSize([
         ['2', T('2 gota', '2 cups'), 0],
@@ -877,7 +877,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([500, 0.19], [1000, 0.12], [2500, 0.075], [5000, 0.055], [10000, 0.042]),
     moq: 500,
     qtyStep: 500,
-    images: ['/images/p/etiketa-vere.webp'],
+    images: ['/images/p/etiketa-vere.webp', '/images/p/etiketa-vere-2.webp'],
     options: [optLabelSize([['90x120', '90 × 120 mm', 0], ['100x140', '100 × 140 mm', 0.012]]), optLabelMaterial(true), optLabelFinish, optCore],
     specs: [spec(S.tech, T('Printim digjital', 'Digital print')), spec(S.material, T('Letër vere rezistente ndaj lagështisë', 'Wet-strength wine paper')), spec(S.moq, pcs(500)), spec(S.lead, days(6))],
     installation: DESIGN,
@@ -901,7 +901,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([1000, 0.095], [2500, 0.058], [5000, 0.041], [10000, 0.031], [25000, 0.023]),
     moq: 1000,
     qtyStep: 500,
-    images: ['/images/p/etiketa-kozmetike.webp'],
+    images: ['/images/p/etiketa-kozmetike.webp', '/images/p/etiketa-kozmetike-2.webp'],
     options: [optLabelSize([['50x80', '50 × 80 mm', 0], ['60x100', '60 × 100 mm', 0.009], ['80x120', '80 × 120 mm', 0.02]]), optLabelMaterial(), optLabelFinish, optCore],
     specs: [spec(S.tech, T('Digjital / flexo LED UV', 'Digital / LED UV flexo')), spec(S.moq, pcs(1000)), spec(S.lead, days(6))],
     installation: DESIGN,
@@ -925,7 +925,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([1000, 0.13], [2500, 0.08], [5000, 0.057], [10000, 0.043]),
     moq: 1000,
     qtyStep: 500,
-    images: ['/images/p/etiketa-transparente.webp'],
+    images: ['/images/p/etiketa-transparente.webp', '/images/p/etiketa-transparente-2.webp'],
     options: [optLabelSize([['40x60', '40 × 60 mm', 0], ['60x90', '60 × 90 mm', 0.011]]), optLabelFinish, optCore],
     specs: [spec(S.material, T('PP transparente 50 µm', 'Clear PP 50 µm')), spec(S.print, T('CMYK + e bardhë', 'CMYK + white')), spec(S.moq, pcs(1000)), spec(S.lead, days(7))],
     installation: DESIGN,
@@ -1038,7 +1038,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([5000, 0.068], [10000, 0.047], [25000, 0.034], [50000, 0.027], [100000, 0.022]),
     moq: 5000,
     qtyStep: 5000,
-    images: ['/images/p/shrink-sleeve.webp'],
+    images: ['/images/p/shrink-sleeve.webp', '/images/p/shrink-sleeve-2.webp'],
     options: [
       optSize([
         ['100', T('Shishe 100 ml', '100 ml bottle'), 0],
@@ -1076,7 +1076,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([100, 2.45], [250, 1.79], [500, 1.41], [1000, 1.14], [2500, 0.94]),
     moq: 100,
     qtyStep: 50,
-    images: ['/images/p/qese-premium-litar.webp'],
+    images: ['/images/p/qese-premium-litar.webp', '/images/p/qese-premium-litar-2.webp'],
     options: [optBagSize, optHandle(true), optFinish(true)],
     specs: [spec(S.material, T('Art letër 170 g + laminim', 'Art paper 170 gsm + laminate')), spec(S.moq, pcs(100)), spec(S.lead, days(14))],
     installation: DESIGN,
@@ -1100,7 +1100,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([100, 2.3], [250, 1.68], [500, 1.32], [1000, 1.06]),
     moq: 100,
     qtyStep: 50,
-    images: ['/images/p/qese-ngjyre-plote.webp'],
+    images: ['/images/p/qese-ngjyre-plote.webp', '/images/p/qese-ngjyre-plote-2.webp'],
     options: [optBagSize, optHandle(true)],
     specs: [spec(S.material, T('Art letër 170 g', 'Art paper 170 gsm')), spec(S.print, T('Pantone / CMYK', 'Pantone / CMYK')), spec(S.moq, pcs(100)), spec(S.lead, days(14))],
     installation: DESIGN,
@@ -1122,7 +1122,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 0.86], [500, 0.63], [1000, 0.49], [2500, 0.39], [5000, 0.33]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/qese-kraft.webp'],
+    images: ['/images/p/qese-kraft.webp', '/images/p/qese-kraft-2.webp'],
     options: [optBagSize, optBagPaper(false), optHandle(false)],
     specs: [spec(S.material, T('Kraft 120 g', 'Kraft 120 gsm')), spec(S.print, T('1–2 ngjyra flexo ose CMYK', '1–2 colour flexo or CMYK')), spec(S.moq, pcs(250)), spec(S.lead, days(12))],
     installation: DESIGN,
@@ -1145,7 +1145,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([100, 2.85], [250, 2.05], [500, 1.62], [1000, 1.31]),
     moq: 100,
     qtyStep: 50,
-    images: ['/images/p/qese-luksoze.webp'],
+    images: ['/images/p/qese-luksoze.webp', '/images/p/qese-luksoze-2.webp'],
     options: [optBagSize, optHandle(true), optFinish(true)],
     specs: [spec(S.material, T('Art letër 200 g + laminim', 'Art paper 200 gsm + laminate')), spec(S.moq, pcs(100)), spec(S.lead, days(15))],
     installation: DESIGN,
@@ -1168,7 +1168,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 1.42], [500, 1.08], [1000, 0.86]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/qese-pastel.webp'],
+    images: ['/images/p/qese-pastel.webp', '/images/p/qese-pastel-2.webp'],
     options: [optBagSize, optHandle(true)],
     specs: [spec(S.material, T('Art letër 170 g', 'Art paper 170 gsm')), spec(S.moq, pcs(250)), spec(S.lead, days(14))],
     installation: DESIGN,
@@ -1190,7 +1190,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([100, 2.95], [250, 2.12], [500, 1.66], [1000, 1.34]),
     moq: 100,
     qtyStep: 50,
-    images: ['/images/p/qese-blerjesh.webp'],
+    images: ['/images/p/qese-blerjesh.webp', '/images/p/qese-blerjesh-2.webp'],
     options: [optHandle(true), optFinish()],
     specs: [spec(S.size, '40 × 15 × 45 cm'), spec(S.material, T('Art letër 200 g', 'Art paper 200 gsm')), spec(S.moq, pcs(100)), spec(S.lead, days(14))],
     installation: DESIGN,
@@ -1214,7 +1214,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([100, 0.29], [250, 0.14], [500, 0.088], [1000, 0.058], [2500, 0.042]),
     moq: 100,
     qtyStep: 50,
-    images: ['/images/p/kartevizita.webp'],
+    images: ['/images/p/kartevizita.webp', '/images/p/kartevizita-2.webp'],
     options: [
       {
         id: 'paper',
@@ -1255,7 +1255,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([250, 0.39], [500, 0.24], [1000, 0.15], [2500, 0.098], [5000, 0.074]),
     moq: 250,
     qtyStep: 250,
-    images: ['/images/p/fletepalosje.webp'],
+    images: ['/images/p/fletepalosje.webp', '/images/p/fletepalosje-2.webp'],
     options: [
       {
         id: 'paper',
@@ -1290,7 +1290,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([100, 4.2], [250, 2.85], [500, 2.05], [1000, 1.52]),
     moq: 100,
     qtyStep: 50,
-    images: ['/images/p/katalog.webp'],
+    images: ['/images/p/katalog.webp', '/images/p/katalog-2.webp'],
     options: [
       {
         id: 'pages',
@@ -1325,7 +1325,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([100, 3.1], [250, 1.88], [500, 1.34], [1000, 1.02]),
     moq: 100,
     qtyStep: 50,
-    images: ['/images/p/dosje-prezantimi.webp'],
+    images: ['/images/p/dosje-prezantimi.webp', '/images/p/dosje-prezantimi-2.webp'],
     options: [optFinish(true)],
     specs: [spec(S.size, T('A4, me xhep 1 ose 2', 'A4, 1 or 2 pockets')), spec(S.moq, pcs(100)), spec(S.lead, days(6))],
     installation: { available: true, price: 45, per: 'line' },
@@ -1347,7 +1347,7 @@ const DRAFTS: Draft[] = [
     tiers: tiers([50, 5.2], [100, 4.1], [250, 3.25], [500, 2.7]),
     moq: 50,
     qtyStep: 25,
-    images: ['/images/p/blloqe-shenimesh.webp'],
+    images: ['/images/p/blloqe-shenimesh.webp', '/images/p/blloqe-shenimesh-2.webp'],
     options: [
       optSize([
         ['a5', T('A5', 'A5'), 0],
@@ -1381,7 +1381,7 @@ const DRAFTS: Draft[] = [
       'Metallic or holographic foil on logos, text and patterns, combinable with embossing for a 3D effect. Pricing depends on area and run length — send your artwork for a quote within 24 hours.',
     ),
     price: 0.04,
-    images: ['/images/p/hot-foil.webp'],
+    images: ['/images/p/hot-foil.webp', '/images/p/hot-foil-2.webp'],
     specs: [spec(S.finish, T('Ari, argjendi, bakër, holografike', 'Gold, silver, copper, holographic')), spec(S.moq, pcs(250))],
     quoteOnly: true,
     moq: 250,
@@ -1402,7 +1402,7 @@ const DRAFTS: Draft[] = [
       'Raised embossing or recessed debossing with magnesium or brass dies. Blind (no ink) or registered precisely to print and foil.',
     ),
     price: 0.03,
-    images: ['/images/p/reliev.webp'],
+    images: ['/images/p/reliev.webp', '/images/p/reliev-2.webp'],
     specs: [spec(S.finish, T('Reliev i verbër, i regjistruar, me shumë nivele', 'Blind, registered, multi-level')), spec(S.moq, pcs(250))],
     quoteOnly: true,
     moq: 250,
@@ -1422,7 +1422,7 @@ const DRAFTS: Draft[] = [
       'High-gloss spot UV over matte lamination, also raised (3D). Paired with metallic foil it creates contrast that draws the eye and the hand.',
     ),
     price: 0.05,
-    images: ['/images/p/folje-uv.webp'],
+    images: ['/images/p/folje-uv.webp', '/images/p/folje-uv-2.webp'],
     specs: [spec(S.finish, T('UV selektiv i sheshtë ose 3D, folje', 'Flat or 3D spot UV, foil')), spec(S.moq, pcs(250))],
     quoteOnly: true,
     moq: 250,

@@ -63,22 +63,11 @@ function Description({ cfg }: { cfg: Configurator }) {
   return (
     <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
       <div className="lg:col-span-7">
-        <p className="display text-[24px] leading-[1.25] text-ink sm:text-[28px]">{l(p.short)}</p>
-        <div className="mt-6 space-y-4 text-[16px] leading-[1.75] text-ink-soft">
+        <div className="space-y-4 text-[17px] leading-[1.75] text-ink-soft">
           {paragraphs.map((para, i) => (
             <p key={i}>{para}</p>
           ))}
         </div>
-        {p.specs.length > 0 && (
-          <div className="mt-8 flex flex-wrap gap-2">
-            {p.specs.slice(0, 4).map((s, i) => (
-              <span key={i} className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-[13px]">
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">{l(s.label)}</span>
-                <span className="font-semibold text-ink">{l(s.value)}</span>
-              </span>
-            ))}
-          </div>
-        )}
       </div>
       <div className="lg:col-span-5">
         <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">

@@ -9,7 +9,7 @@ import {
 } from './cms';
 
 /** Bump to force every browser to reload fresh demo data (storage key: see STORAGE_PREFIX in src/brand.ts). */
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 /**
  * Every bundled image (public/images, without the -sm variants), exposed in the CMS media library:
@@ -30,28 +30,46 @@ const IMAGES: [string, number, number, number][] = [
   ['misc/production.webp', 1080, 1920, 62426],
   ['misc/range.webp', 1600, 800, 66538],
   ['og.jpg', 1200, 630, 82598],
+  ['vend/banjo.webp', 1920, 1200, 95664],
+  ['vend/lavanderi.webp', 1920, 1200, 109420],
+  ['vend/raft.webp', 1920, 1200, 81856],
+  ['vend/tavoline.webp', 1920, 1200, 91320],
+  ['vend/ushqim.webp', 1920, 1200, 101256],
 ];
 
 /** Product photos are 1200 × 1200 WebP — bytes per file. */
 const PRODUCT_BYTES: Record<string, number> = {
-  'blloqe-shenimesh': 27126, 'dosje-prezantimi': 20840, 'etiketa-detergjent': 22132, 'etiketa-detergjent-2': 30052, 'etiketa-kozmetike': 16150,
-  'etiketa-letra-te-lagura': 20432, 'etiketa-letra-te-lagura-2': 24854, 'etiketa-transparente': 26850, 'etiketa-ushqimore-rrotull': 33558,
+  'blloqe-shenimesh': 27126, 'blloqe-shenimesh-2': 35016, 'dosje-prezantimi': 20840, 'dosje-prezantimi-2': 30266, 'etiketa-detergjent': 22132,
+  'etiketa-detergjent-2': 30052, 'etiketa-kozmetike': 16150, 'etiketa-kozmetike-2': 20308, 'etiketa-letra-te-lagura': 20432,
+  'etiketa-letra-te-lagura-2': 24854, 'etiketa-transparente': 26850, 'etiketa-transparente-2': 34424, 'etiketa-ushqimore-rrotull': 33558,
   'etiketa-ushqimore-rrotull-2': 33426, 'etiketa-ushqimore-rrotull-3': 32100, 'etiketa-vaj-ulliri': 26456, 'etiketa-vaj-ulliri-2': 25464,
-  'etiketa-vere': 25856, fletepalosje: 26978, 'folje-uv': 14976, 'hot-foil': 35724, kartevizita: 42462, katalog: 29496, 'kuti-caji': 33984,
-  'kuti-cokollate': 49018, 'kuti-dhurate-gable': 47390, 'kuti-dhurate-mailer': 36698, 'kuti-dhurate-mailer-2': 28740, 'kuti-embelsirash': 31322,
-  'kuti-embelsirash-2': 33480, 'kuti-farmaceutike': 44270, 'kuti-hot-dog': 28474, 'kuti-katrore-embelsira': 40776, 'kuti-kozmetike': 17722,
-  'kuti-lodrash': 28400, 'kuti-mailer-premium': 36246, 'kuti-makarona': 24886, 'kuti-menu-familjare': 32240, 'kuti-menu-femije': 31194,
-  'kuti-pice': 55368, 'kuti-sanduici': 35374, 'kuti-sushi': 40672, 'kuti-takeaway-doreze': 35144, 'kuti-torte-doreze': 24476,
-  'mbajtese-donuti': 30008, 'mbajtese-gotash': 35290, 'mbajtese-patatesh': 38168, 'mostra-finishing': 32696, 'mostra-finishing-2': 13890,
-  'mostra-finishing-3': 18366, 'qese-blerjesh': 24232, 'qese-kraft': 29172, 'qese-luksoze': 22948, 'qese-ngjyre-plote': 18276,
-  'qese-pastel': 25636, 'qese-premium-litar': 21220, reliev: 12086, 'shrink-sleeve': 31950, 'tabaka-doreze': 37494,
+  'etiketa-vere': 25856, 'etiketa-vere-2': 39496, fletepalosje: 26978, 'fletepalosje-2': 41722, 'folje-uv': 14976, 'folje-uv-2': 13306,
+  'hot-foil': 35724, 'hot-foil-2': 47870, kartevizita: 42462, 'kartevizita-2': 39494, katalog: 29496, 'katalog-2': 39788, 'kuti-caji': 33984,
+  'kuti-caji-2': 42418, 'kuti-cokollate': 49018, 'kuti-cokollate-2': 74666, 'kuti-dhurate-gable': 47390, 'kuti-dhurate-gable-2': 74398,
+  'kuti-dhurate-mailer': 36698, 'kuti-dhurate-mailer-2': 28740, 'kuti-embelsirash': 31322, 'kuti-embelsirash-2': 33480, 'kuti-farmaceutike': 44270,
+  'kuti-farmaceutike-2': 58762, 'kuti-hot-dog': 28474, 'kuti-hot-dog-2': 39396, 'kuti-katrore-embelsira': 40776, 'kuti-katrore-embelsira-2': 49708,
+  'kuti-kozmetike': 17722, 'kuti-kozmetike-2': 23198, 'kuti-lodrash': 28400, 'kuti-lodrash-2': 42022, 'kuti-mailer-premium': 36246,
+  'kuti-mailer-premium-2': 44892, 'kuti-makarona': 24886, 'kuti-makarona-2': 31346, 'kuti-menu-familjare': 32240, 'kuti-menu-familjare-2': 38926,
+  'kuti-menu-femije': 31194, 'kuti-menu-femije-2': 47250, 'kuti-pice': 55368, 'kuti-pice-2': 61096, 'kuti-sanduici': 35374,
+  'kuti-sanduici-2': 55328, 'kuti-sushi': 40672, 'kuti-sushi-2': 48714, 'kuti-takeaway-doreze': 35144, 'kuti-takeaway-doreze-2': 47520,
+  'kuti-torte-doreze': 24476, 'kuti-torte-doreze-2': 31970, 'mbajtese-donuti': 30008, 'mbajtese-donuti-2': 37600, 'mbajtese-gotash': 35290,
+  'mbajtese-gotash-2': 51352, 'mbajtese-patatesh': 38168, 'mbajtese-patatesh-2': 56674, 'mostra-finishing': 32696, 'mostra-finishing-2': 13890,
+  'mostra-finishing-3': 18366, 'qese-blerjesh': 24232, 'qese-blerjesh-2': 33464, 'qese-kraft': 29172, 'qese-kraft-2': 55386, 'qese-luksoze': 22948,
+  'qese-luksoze-2': 29806, 'qese-ngjyre-plote': 18276, 'qese-ngjyre-plote-2': 23018, 'qese-pastel': 25636, 'qese-pastel-2': 30116,
+  'qese-premium-litar': 21220, 'qese-premium-litar-2': 28494, reliev: 12086, 'reliev-2': 15206, 'shrink-sleeve': 31950, 'shrink-sleeve-2': 44622,
+  'tabaka-doreze': 37494, 'tabaka-doreze-2': 57792,
 };
 
-const FOLDER: Record<string, string> = { p: 'Produktet', c: 'Kategoritë', banner: 'Banera', misc: 'Fabrika' };
+const FOLDER: Record<string, string> = { p: 'Produktet', c: 'Kategoritë', banner: 'Banera', misc: 'Fabrika', vend: 'Në përdorim' };
 
 const ALT: Record<string, string> = {
   'misc/production': 'Fletë të printuara me mostra ngjyrash',
   'misc/range': 'Kuti, qese dhe etiketa nga katalogu',
+  'vend/ushqim': 'Paketime ushqimore në banakun e një kafeneje',
+  'vend/raft': 'Kuti, qese dhe etiketa në raftin e një dyqani',
+  'vend/banjo': 'Paketime kozmetike në një banjë',
+  'vend/lavanderi': 'Etiketa detergjenti dhe kuti në lavanderi',
+  'vend/tavoline': 'Katalog, blloqe dhe kartëvizita në tavolinë pune',
   og: 'Kuti, qese dhe etiketa me porosi',
 };
 

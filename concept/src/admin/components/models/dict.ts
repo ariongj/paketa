@@ -3,7 +3,7 @@ import { defineDict } from '@/i18n';
 /** Content models strings (PDF p.36 "Modele dhe fusha"). */
 export const md = defineDict({
   sq: {
-    description: 'Modele të strukturuara për përmbajtje të ripërdorshme — projekte klientësh, pyetje të shpeshta, teknologji, industri, lokacione. Përkufizimi i modelit (fushat, llojet, rregullat) ndahet nga regjistrimet e tij.',
+    description: 'Modele të strukturuara për përmbajtje të ripërdorshme — shembuj dhe projekte, pyetje të shpeshta, teknologji, industri, lokacione. Përkufizimi i modelit (fushat, llojet, rregullat) ndahet nga regjistrimet e tij.',
     c1Title: 'Përkufizimi i modelit',
     c1Text: 'Fushat, llojet, fushat e detyrueshme, përkthimi dhe rregullat e validimit — redaktohen këtu.',
     c2Title: 'Regjistrimet',
@@ -131,7 +131,7 @@ export const md = defineDict({
     r_services: 'Shërbimet e termineve',
     r_projects: 'Projektet',
     r_staff: 'Stafi',
-    md_projects: 'Projektet e klientëve (raste studimi) te /projektet dhe në ballinë.',
+    md_projects: 'Shembuj të gatshëm dhe punë të kryera, te /projektet.',
     md_faq: 'Pyetjet e shpeshta — seksion në ballinë.',
     md_services: 'Kartat e shërbimeve në ballinë dhe te /teknologjia.',
     md_technology: 'Makineritë dhe proceset (offset, digjital, flexo, prerje me matricë…) te /teknologjia dhe në ballinë.',
@@ -140,7 +140,7 @@ export const md = defineDict({
     md_custom: 'Model i personalizuar përmbajtjeje.',
   },
   en: {
-    description: 'Structured models for repeatable content — client projects, FAQ, technology, industries, locations. A model’s definition (fields, types, rules) is kept separate from its entries.',
+    description: 'Structured models for repeatable content — examples and projects, FAQ, technology, industries, locations. A model’s definition (fields, types, rules) is kept separate from its entries.',
     c1Title: 'Model definition',
     c1Text: 'Fields, types, required fields, translation and validation rules — edited here.',
     c2Title: 'Entries',
@@ -268,7 +268,7 @@ export const md = defineDict({
     r_services: 'Appointment services',
     r_projects: 'Projects',
     r_staff: 'Staff',
-    md_projects: 'Client projects (case studies) on /projektet and the homepage.',
+    md_projects: 'Worked examples and finished jobs, on /projektet.',
     md_faq: 'Frequently asked questions — a homepage section.',
     md_services: 'Service cards on the homepage and on /teknologjia.',
     md_technology: 'Presses and processes (offset, digital, flexo, die-cutting…) on /teknologjia and the homepage.',

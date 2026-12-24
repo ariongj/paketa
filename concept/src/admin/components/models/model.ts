@@ -1,6 +1,7 @@
 // Content models (PDF p.36 "Modele dhe fusha"): the definition (fields + rules) lives in `contentModels`,
 // the entries stay in the list that owns them (projects, homepage sections, settings.locations).
 // The rule flags below are optional extras on the stored records — older data simply lacks them.
+import { placeOf } from '@/lib/projects';
 import type { ComponentType } from 'react';
 import { Boxes, Briefcase, CalendarDays, Factory, Hash, Image, Link2, ListChecks, MapPin, MessageCircleQuestionMark, Printer, ToggleRight, Type, Waypoints, Wrench } from 'lucide-react';
 import type { ContentFieldType, ContentModel, Db, L10n } from '@/lib/types';
@@ -148,7 +149,7 @@ const same = (s: string): L10n => ({ sq: s, en: s });
 export function entriesOf(m: Pick<ModelX, 'source' | 'entries'>, db: Pick<Db, 'projects' | 'home' | 'settings'>): { count: number; items: EntryPreview[] } {
   switch (m.source) {
     case 'projects': {
-      const items = db.projects.map((p) => ({ id: p.id, title: p.title, sub: same(`${p.location} · ${p.year}`), image: p.image, to: `/admin/projektet?id=${p.id}` }));
+      const items = db.projects.map((p) => ({ id: p.id, title: p.title, sub: same(placeOf(p) || p.tags.map((x) => x.sq).join(' · ')), image: p.image, to: `/admin/projektet?id=${p.id}` }));
       return { count: items.length, items };
     }
     case 'home.faq': {

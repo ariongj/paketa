@@ -78,6 +78,11 @@ export function thumb(src: string | undefined) {
   return src;
 }
 
+/** The wide pictures of the settings come in two widths; anything else (uploads included) has no set. */
+export function wideSet(src: string) {
+  return src.startsWith('/images/vend/') ? `${thumb(src)} 1000w, ${src} 1920w` : undefined;
+}
+
 export function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }

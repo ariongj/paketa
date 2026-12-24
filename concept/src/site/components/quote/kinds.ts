@@ -4,6 +4,16 @@ import type { Product } from '@/lib/types';
 export type RfqKind = 'box' | 'food' | 'label' | 'sleeve' | 'bag' | 'print' | 'other';
 export const RFQ_KINDS: RfqKind[] = ['box', 'food', 'label', 'sleeve', 'bag', 'print', 'other'];
 
+export const KIND_IMAGE: Record<RfqKind, string> = {
+  box: '/images/p/kuti-kozmetike.webp',
+  food: '/images/p/kuti-takeaway-doreze.webp',
+  label: '/images/p/etiketa-vaj-ulliri.webp',
+  sleeve: '/images/p/shrink-sleeve.webp',
+  bag: '/images/p/qese-premium-litar.webp',
+  print: '/images/p/katalog.webp',
+  other: '/images/p/mostra-finishing.webp',
+};
+
 const BY_CATEGORY: Record<string, RfqKind> = {
   'cat-kuti-produktesh': 'box',
   'cat-kuti-ushqimore': 'food',

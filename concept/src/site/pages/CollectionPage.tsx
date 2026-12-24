@@ -142,7 +142,7 @@ function CollectionView({ collection, products, preview }: { collection: Collect
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
               </div>
               {products.length > 0 && (
-                <div className="absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl bg-white/95 py-2.5 pl-2.5 pr-4 shadow-[0_18px_40px_-18px_rgb(28_26_23/0.45)] ring-1 ring-line backdrop-blur sm:left-6">
+                <div className="absolute -bottom-6 left-4 flex items-center gap-3 rounded-2xl bg-white/95 py-2.5 pl-2.5 pr-4 shadow-[0_18px_40px_-18px_rgb(28_26_23/0.45)] ring-1 ring-line sm:left-6">
                   <div className="flex -space-x-3">
                     {products.slice(0, 3).map((p) => (
                       <Img key={p.id} src={p.images[0]} small alt="" className="h-10 w-10 rounded-full object-cover ring-2 ring-white" />

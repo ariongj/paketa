@@ -38,7 +38,7 @@ const T = defineDict({
     sample: 'Paketa e mostrave · 19 €',
     recoEyebrow: 'Rekomandim',
     recoTitle: 'Shpesh porositen *bashkë*',
-    recoTitleEmpty: 'Më të porositurat *këtë muaj*',
+    recoTitleEmpty: 'Për të *filluar*',
     viewAll: 'Të gjitha produktet',
   },
   en: {
@@ -60,7 +60,7 @@ const T = defineDict({
     sample: 'Sample kit · €19',
     recoEyebrow: 'Recommended',
     recoTitle: 'Often ordered *together*',
-    recoTitleEmpty: 'Most ordered *this month*',
+    recoTitleEmpty: 'A good place to *start*',
     viewAll: 'All products',
   },
 });

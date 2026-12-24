@@ -83,7 +83,7 @@ export function MapCard({ className }: { className?: string }) {
           {settings.companyName} · {settings.city}
         </div>
 
-        <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-md bg-white/90 px-2.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-soft ring-1 ring-line backdrop-blur">
+        <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-md bg-white/90 px-2.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-soft ring-1 ring-line">
           <span className="h-2 w-2 rounded-full border border-brand-600 bg-brand-600/20" />
           {c('map_area')}
         </div>

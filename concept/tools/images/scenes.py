@@ -154,6 +154,26 @@ def _(): emboss_card(); studio('#d9d3c7', size=54, soft=8, angle=-74, fill=.16, 
 @scene('p/mostra-finishing-3')
 def _(): group(swatch(16, 10, .3, color='green', foil='foil-gold'), z=0); studio(BG['mint'], size=50, soft=30, angle=14, fill=1.0); camera((0, -.2, 0), 42, 22, 38, fstop=1.4)
 
+# ---------------------------------------------------------------- a second look: the same pack from closer, so the paper and the print can be judged
+CLOSE = {'folje-uv': ((0, .3, 0), 47, -14, 36), 'kartevizita': ((-.6, .4, .8), 30, -12, 30), 'kuti-caji': ((0, 0, 5.4), 45, -10, 16), 'mbajtese-donuti': ((.2, 0, 5.4), 43, -6, 16), 'qese-pastel': ((0, 0, 17.6), 122, -10, 10)}
+# picture: camera target, distance, direction, height (only where the usual step closer does not suit)
+
+
+def closer(path):
+    """Turn the picture's own camera into its close-up: nearer, from the other side, with a shallow focus."""
+    fn, w, h, kw = SC[path]; name = path[2:]
+
+    def shoot():
+        real = globals()['camera']
+
+        def cam(target=(0, 0, 8), dist=78, az=32, el=24, lens=70, shift=(0, 0), fstop=None):
+            t, d, a, e = CLOSE.get(name, (target, dist * .56, -az * .8, el * .85 + 3)); real(t, d, a, e, lens=lens, fstop=1.6)
+        globals()['camera'] = cam
+        try: fn()
+        finally: globals()['camera'] = real
+    return shoot, w, h, kw
+
+
 # ---------------------------------------------------------------- groups
 def food_group():
     group(gable('take-front', 'take-side', 'take-roof'), x=-17, y=4, rz=8); group(lidded('dessert-top', 'dessert-side', w=21, d=21, h=8.5, lid_h=8.3), x=16, y=9, rz=-14); group(octagon_box(), x=1, y=27, rz=6); group(octagon_box(), x=1, y=27, z=4.5, rz=-4)
@@ -205,7 +225,8 @@ def _(): range_group(); studio(BG['butter'], size=140, soft=40); camera((2.4, 0,
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default='.'); ap.add_argument('--preview', action='store_true'); ap.add_argument('--out', default='renders'); ap.add_argument('--samples', type=int, default=40); ap.add_argument('--skip', action='store_true', help='keep pictures that already exist'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('match', nargs='?', default='.'); ap.add_argument('--preview', action='store_true'); ap.add_argument('--close', action='store_true', help='the second, closer picture of every product that has only one'); ap.add_argument('--out', default='renders'); ap.add_argument('--samples', type=int, default=40); ap.add_argument('--skip', action='store_true', help='keep pictures that already exist'); a = ap.parse_args()
+    if a.close: SC = {k + '-2': closer(k) for k in SC if k.startswith('p/') and not k.endswith(('-2', '-3')) and k + '-2' not in SC}
     for path, (fn, w, h, kw) in SC.items():
         if not re.search(a.match, path): continue
         f = os.path.abspath(os.path.join(a.out, path + '.png'))
